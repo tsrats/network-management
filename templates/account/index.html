@@ -9,7 +9,7 @@
     {{ h.alert('mb-10') }}
     <h2 class="font-semibold text-4xl mb-4">Account</h2>
     <p class="font-medium mb-10">
-        Hi {{ profile.display_name or user.email }}, you cannot update any of this information from SSO.
+        Hi {{ user.user_metadata.full_name }}, you cannot update any of this information from SSO. Your email is {{ user.email }}.
     </p>
 </div>
 {% endblock %}

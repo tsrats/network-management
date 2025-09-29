@@ -7,8 +7,8 @@ auth = Blueprint("auth", __name__, url_prefix="/auth")
 supabase_key = os.environ.get("SUPABASE_KEY", "")
 
 @auth.route("/signin/keycloak")
-def signin_with_keycloak():
-    res = user_data = supabase.auth.sign_in_with_oauth(
+def signin():
+    res = supabase.auth.sign_in_with_oauth(
         {
             "provider": "keycloak",
             "options": {
@@ -18,6 +18,16 @@ def signin_with_keycloak():
         }
     )
     return redirect(res.url)
+
+@auth.route("/callback")
+def callback():
+    code = request.args.get("code")
+    next = request.args.get("next", "/")
+
+    if code:
+        res = supabase.auth.exchange_code_for_session({"auth_code": code})
+
+    return redirect(next)
     
 @auth.route("/signout", methods=["POST"])
 def signout():
@@ -25,7 +35,9 @@ def signout():
         supabase.auth.sign_out()
     except AuthApiError:
         None
-    return redirect(url_for("auth.signin"))
+    #return redirect(url_for("auth.signin"))
+    url = f"https://oauth-staging.khoury.northeastern.edu/realms/staging/protocol/openid-connect/logout?client_id=supabase&post_logout_redirect_uri={request.host_url}"
+    return redirect(url)
     
 # @auth.route("/verify-token", methods=["GET", "POST"])
 # def verify_token():

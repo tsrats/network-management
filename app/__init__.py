@@ -4,6 +4,7 @@ from app.supabase import supabase, user_context_processor, get_profile_by_slug, 
 from app.decorators import login_required, profile_required
 from app.auth import auth
 from app.account import account
+from app.keycloak import keycloak_admin
 
 # ---------------- Configuration ----------------
 app = Flask(__name__, template_folder="../templates", static_folder="../static")
@@ -15,8 +16,6 @@ app.register_blueprint(account)
 # ---------------- Routes ----------------
 @app.route("/")
 def index():
-    if not session:
-        return redirect("/login")
     return render_template("index.html")
 
 
@@ -24,11 +23,19 @@ def index():
 @login_required
 @profile_required
 def dashboard():
-    user = supabase.auth.get_user()
-    if user:
-        return(jsonify(user.dict()))
+    #profile = get_profile_by_user()
+    #profile = supabase.auth.get_user()
+    claims = supabase.auth.get_claims()
+    #return(jsonify(claims['claims']['user_metadata']['sub']))
+    groups = keycloak_admin.get_user_groups(claims['claims']['user_metadata']['sub'])
+    #return(jsonify(groups[0]['path']))
+    if groups:
+        if groups[0]['path'] == "/systems":
+            return"<p>You are authorized!</p>"
+        else:
+            return"<p>You are not supposed to be here!</p>"
     else:
-        return"<p>You are not logged in!</p>"
+        return"<p>You are not supposed to be here!</p>"
 
 # ---------------- Run ----------------
 if __name__ == "__main__":

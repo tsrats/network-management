@@ -33,7 +33,6 @@ def user_context_processor():
     except (AuthApiError, AuthRetryableError):
         return dict(user=None, app_name=app_name)
 
-
 def get_profile(user_or_slug: Union[User, str]):
     # get profile and profile_info
     profile = {}
@@ -57,11 +56,9 @@ def get_profile(user_or_slug: Union[User, str]):
 
     return {**profile, **profile_info}
 
-
 def get_profile_by_user():
     resp = supabase.auth.get_user()
     return get_profile(resp.user)
-
 
 def get_profile_by_slug(slug: str):
     return get_profile(slug)

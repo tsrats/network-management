@@ -1,9 +1,10 @@
 {% extends "layout.html" %}
+{% import "_helpers.html" as h %}
 
 {% block content %}
-   {% if session.name %}
-      You are registered as {{ session.name }}. <a href="/logout">Logout</a>.
+   {% if user %}
+      <a href="/dashboard">Go to dashboard</a>
    {% else %}
-      You are not registered. <a href="/login">Login</a>.
-   {% endif %}
+      <a href="/auth/signin/keycloak">Sign in</a>
+   {% endif %}   
 {% endblock %}

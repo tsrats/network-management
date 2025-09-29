@@ -19,9 +19,15 @@
           {% for id, caption in navigation_bar %}
             <a class="btn btn-ghost no-animation {{ 'btn-active' if active_page == id else ''}}" href="{{ url_for(id) }}">{{ caption }}</a>
           {% endfor %}
+          {% if user %}
           <form action="{{ url_for('auth.signout') }}" method="post">
             <button class="btn btn-outline btn-error no-animation">Sign out</button>
           </form>
+          {% else %}
+          <form action="{{ url_for('auth.signin') }}" method="get">
+            <button class="btn btn-outline btn-error no-animation">Sign in</button>
+          </form>
+          {% endif %}
         </div>
       </div>
       <div class="grid place-items-center my-20 mx-2">

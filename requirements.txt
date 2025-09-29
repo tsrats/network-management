@@ -1,5 +1,7 @@
 supabase
 gotrue
+python-keycloak
 python-dotenv
+pyjwt
 Flask
 Flask-Login
