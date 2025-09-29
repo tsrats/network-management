@@ -1,0 +1,58 @@
+import os
+from flask import Blueprint, request, redirect, session, render_template, url_for#, flash
+from app.supabase import supabase
+from gotrue.errors import AuthApiError
+
+auth = Blueprint("auth", __name__, url_prefix="/auth")
+supabase_key = os.environ.get("SUPABASE_KEY", "")
+
+@auth.route("/signin/keycloak")
+def signin_with_keycloak():
+    res = user_data = supabase.auth.sign_in_with_oauth(
+        {
+            "provider": "keycloak",
+            "options": {
+                "redirect_to": f"{request.host_url}auth/callback",
+                "scopes": 'openid',
+            },
+        }
+    )
+    return redirect(res.url)
+    
+@auth.route("/signout", methods=["POST"])
+def signout():
+    try:
+        supabase.auth.sign_out()
+    except AuthApiError:
+        None
+    return redirect(url_for("auth.signin"))
+    
+# @auth.route("/verify-token", methods=["GET", "POST"])
+# def verify_token():
+    # auth_type = request.args.get("type", "email")
+    # next = request.args.get("next", "dashboard")
+    # form = VerifyTokenForm()
+    # if form.validate_on_submit():
+    #     email = form.email.data
+    #     token = form.token.data
+# 
+    #     if auth_type:
+    #         if auth_type == "recovery":
+    #             session["password_update_required"] = True
+# 
+    #     try:
+    #         supabase.auth.verify_otp(
+    #             params={"email": email, "token": token, "type": auth_type}
+    #         )
+    #         return redirect(url_for(next))
+    #     except AuthApiError as exception:
+    #         err = exception.to_dict()
+    #         message = err.get("message")
+    #         if err.get("message") == "User not found":
+    #             message = "Email provided is not recognised"
+# 
+    #         flash(message, "error")
+# 
+    # return render_template(
+    #     "auth/verify-token.html", form=form, next=next, auth_type=auth_type
+    # )
