@@ -13,7 +13,7 @@ def signin():
         {
             "provider": "keycloak",
             "options": {
-                "redirect_to": f"{request.host_url}auth/callback",
+                "redirect_to": f"{request.host_url}/auth/callback",
                 "scopes": 'openid',
             },
         }
