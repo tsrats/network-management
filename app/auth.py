@@ -2,6 +2,7 @@ import os
 from flask import Blueprint, request, redirect, session, render_template, url_for#, flash
 from app.supabase import supabase
 from gotrue.errors import AuthApiError
+from app.keycloak import keycloak_admin
 
 auth = Blueprint("auth", __name__, url_prefix="/auth")
 supabase_key = os.environ.get("SUPABASE_KEY", "")
@@ -22,12 +23,22 @@ def signin():
 @auth.route("/callback")
 def callback():
     code = request.args.get("code")
-    next = request.args.get("next", "/")
-
+    next = request.args.get("next", "/dashboard")
+    
     if code:
         res = supabase.auth.exchange_code_for_session({"auth_code": code})
-
-    return redirect(next)
+        
+    claims = supabase.auth.get_claims()
+    groups = keycloak_admin.get_user_groups(claims['claims']['user_metadata']['sub'])
+    if groups:
+        if any(group["path"] == "/systems" for group in groups):
+            return redirect(next)
+        else:
+            supabase.auth.sign_out()
+            return redirect(url_for("denied"))
+    else:
+        supabase.auth.sign_out()
+        return redirect(url_for("denied"))
     
 @auth.route("/signout", methods=["POST"])
 def signout():
