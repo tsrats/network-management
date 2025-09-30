@@ -2,6 +2,8 @@ FROM python:3.13-slim-trixie
 
 WORKDIR /python-docker
 
+RUN apt update && apt install -y curl wget
+
 COPY requirements.txt requirements.txt
 RUN pip3 install -r requirements.txt
 
