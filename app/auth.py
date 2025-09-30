@@ -7,10 +7,10 @@ import sys
 
 auth = Blueprint("auth", __name__, url_prefix="/auth")
 supabase_key = os.environ.get("SUPABASE_KEY", "")
+redir_url = os.environ.get("REDIR_URL", f"{request.host_url}auth/callback")
 
 @auth.route("/signin/keycloak")
 def signin():
-    redir_url = f"{request.host_url}auth/callback"
     res = supabase.auth.sign_in_with_oauth(
         {
             "provider": "keycloak",
