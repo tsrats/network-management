@@ -11,5 +11,20 @@
     <p class="font-medium mb-10">
         Hi {{ user.user_metadata.full_name }}, you cannot update any of this information from SSO. Your email is {{ user.email }}.
     </p>
+    <p class="font-medium mb-10">
+        You can upload your OAuth2 token here to authenticate to AWX. 
+        {% if token %}Your current AWX token is {{ token }}.{% endif %}
+    </p>
+    <form action="{{ url_for('account.insert_token') }}" method="post" class="form-control">
+        <div class="mb-4 md:grid md:grid-cols-6 gap-4">
+            <div class="col-span-6 sm:col-span-3">
+                <div class="form-control">
+                    <label for="token">AWX OAuth2 Token:</label><br>
+                    <input type="text" id="token" name="token"><br>
+                    <input type="submit" value="Submit">
+                </div>
+            </div>
+        </div>
+    </form>
 </div>
 {% endblock %}

@@ -1,7 +1,7 @@
 import os
-from flask import Flask, request, redirect, session, render_template, jsonify
-from app.supabase import supabase, user_context_processor, get_profile_by_slug, get_profile_by_user
-from app.decorators import login_required, profile_required
+from flask import Flask, g, request, redirect, session, render_template, jsonify
+from app.supabase import supabase, user_context_processor
+from app.decorators import login_required, token_required
 from app.auth import auth
 from app.account import account
 
@@ -11,6 +11,10 @@ app.secret_key = os.environ.get("FLASK_SECRET_KEY", "")
 app.context_processor(user_context_processor)
 app.register_blueprint(auth)
 app.register_blueprint(account)
+
+@app.teardown_appcontext
+def close_supabase(e=None):
+    g.pop("supabase", None)
 
 # ---------------- Routes ----------------
 @app.route("/")
@@ -23,7 +27,7 @@ def denied():
 
 @app.route("/dashboard")
 @login_required
-@profile_required
+@token_required
 def dashboard():
     return render_template("dashboard.html")
 

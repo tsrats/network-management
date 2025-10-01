@@ -3,3 +3,5 @@ gotrue
 python-keycloak
 python-dotenv
 Flask
+awxkit
+cryptography

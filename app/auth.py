@@ -52,33 +52,3 @@ def signout():
     #return redirect(url_for("auth.signin"))
     url = f"https://oauth-staging.khoury.northeastern.edu/realms/staging/protocol/openid-connect/logout?client_id=supabase&post_logout_redirect_uri={request.host_url}"
     return redirect(url)
-    
-# @auth.route("/verify-token", methods=["GET", "POST"])
-# def verify_token():
-    # auth_type = request.args.get("type", "email")
-    # next = request.args.get("next", "dashboard")
-    # form = VerifyTokenForm()
-    # if form.validate_on_submit():
-    #     email = form.email.data
-    #     token = form.token.data
-# 
-    #     if auth_type:
-    #         if auth_type == "recovery":
-    #             session["password_update_required"] = True
-# 
-    #     try:
-    #         supabase.auth.verify_otp(
-    #             params={"email": email, "token": token, "type": auth_type}
-    #         )
-    #         return redirect(url_for(next))
-    #     except AuthApiError as exception:
-    #         err = exception.to_dict()
-    #         message = err.get("message")
-    #         if err.get("message") == "User not found":
-    #             message = "Email provided is not recognised"
-# 
-    #         flash(message, "error")
-# 
-    # return render_template(
-    #     "auth/verify-token.html", form=form, next=next, auth_type=auth_type
-    # )

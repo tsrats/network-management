@@ -24,8 +24,8 @@ def login_required(f):
         return f(*args, **kwargs)
     
     return decorated
-    
-def profile_required(f):
+
+def token_required(f):
     @wraps(f)
     def decorated(*args, **kwargs):
         incomplete_profile = False
