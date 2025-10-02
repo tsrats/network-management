@@ -14,6 +14,7 @@
 /* ==============================
    2. Root Variables (theme)
    ============================== */
+/* ---------- 1. Base colours (light theme) ---------- */
 :root {
     --primary: #13487d;          /* Dark blue-grey */
     --primary-light: #397dc2;    /* Lighter shade */
@@ -21,6 +22,7 @@
     --accent-light: #c0392b;     /* Darker red for hover */
     --bg: #f8f9fa;               /* Light background */
     --surface: #ffffff;          /* Card & container background */
+    --text-hd: #ffffff;          /* Header color */
     --text: #212529;             /* Body text color */
     --text-muted: #6c757d;       /* Muted text */
     --border: #dee2e6;           /* Default border */
@@ -33,6 +35,18 @@
                  "Segoe UI Symbol", "Noto Color Emoji";
     --font-mono: "Fira Code", "Source Code Pro", Menlo,
                  Monaco, Consolas, "Courier New", monospace;
+}
+/* ---------- 2. Dark theme via prefers‑color‑scheme ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg        : #121212;    /* Dark background */
+    --surface   : #262626;    /* Card & container background */
+    --text      : #e0e0e0;
+    --text-hd   : #d4d4d4
+    --table-bg  : #1e1e1e;
+    --table-border: #444;
+    --hover-bg  : #333;      /* subtle dark‑mode hover */
+  }
 }
 
 /* ==============================
@@ -94,15 +108,15 @@ footer {
 /* ────────────────────────────────────────────────────────────────────────────── */
 
 .header-bar {
-   /* 1️⃣  Layout */
+   /*   Layout */
    display: flex;
    justify-content: space-between;   /* space between left/right groups */
    align-items: center;              /* vertical centering */
    padding: 0.75rem 1rem;            /* spacing inside the bar */
 
-   /* 2️⃣  Background / colors */
+   /*   Background / colors */
    background: var(--primary);       /* dark blue‑grey (see :root) */
-   color: var(--surface);            /* white text */
+   color: var(--text-hd);            /* white text */
    font-weight: 600;
 }
 
@@ -119,7 +133,7 @@ footer {
    border-radius: var(--border-radius);
 }
 
-/* 3️⃣  Utility groups for left/right side */
+/*   Utility groups for left/right side */
 .header-left,
 .header-right {
    display: flex;
@@ -130,14 +144,14 @@ footer {
    margin-left: 0.75rem;
 }
 
-/* 4️⃣  Optional: make the header sticky (always on top) */
+/*   Optional: make the header sticky (always on top) */
 .header-bar.sticky {
    position: sticky;
    top: 0;
    z-index: 1000;                    /* above other content */
 }
 
-/* 5️⃣  Media query – stack on very narrow screens */
+/*   Media query – stack on very narrow screens */
 @media (max-width: 480px) {
    .header-bar {
        flex-direction: column;        /* stack vertically */
@@ -261,7 +275,7 @@ th, td {
 
 th {
     background: var(--primary);
-    color: var(--surface);
+    color: var(--text-hd);
 }
 
 tr:nth-child(even) {
@@ -271,6 +285,39 @@ tr:nth-child(even) {
 tr:hover {
     background: var(--bg);
 }
+
+/* Basic table styling – feel free to replace with your own theme */
+.clickable-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: sans-serif;
+}
+
+.clickable-table th,
+.clickable-table td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+/* Make the <a> stretch to the full width/height of the cell */
+.clickable-table a {
+  display: block;
+  width: 100%;
+  height: 100%;
+  text-decoration: none;          /* remove underline */
+  color: inherit;                 /* keep text colour */
+}
+
+/* Optional – visual cue that the row is clickable */
+.clickable-table a:hover,
+.clickable-table a:focus {
+  background: inherit;             
+  color: inherit;
+}
+
+/* Keep the cursor consistent */
+.clickable-table td { cursor: pointer; }
 
 /* ==============================
    9. Cards
@@ -282,6 +329,7 @@ tr:hover {
     box-shadow: 0 1px 3px rgba(0,0,0,0.06);
     padding: 1rem;
     transition: transform var(--transition), box-shadow var(--transition);
+    width: 600px;
 }
 
 .card:hover {

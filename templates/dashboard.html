@@ -4,6 +4,40 @@
 
 {% block content %}
 <div class="container">
-   This is where things will happen eventually I guess.
+   <div class="clickable-table">
+      <table>
+         <thead>
+            <tr>
+               <th>Device</th>
+               <th>IP Address</th>
+               <th>Status</th>
+            </tr>
+         </thead>
+         <tbody>
+            {% for device in devices %}
+            <tr>
+               <td><a href="{{ url_for('device(device)') }}">{{ device.name }}</a></td>
+               <td><a href="{{ url_for('device(device)') }}">{{ device.ip }}</a></td>
+               <td><a href="{{ url_for('device(device)') }}">{{ device.status }}</a></td>
+            </tr>
+            {% endfor %}
+            <tr>
+               <td><a href="{{ url_for('dashboard') }}">Test Device 1</a></td>
+               <td><a href="{{ url_for('dashboard') }}">192.168.1.1</a></td>
+               <td><a href="{{ url_for('dashboard') }}">Updated</a></td>
+            </tr>
+            <tr>
+               <td><a href="{{ url_for('dashboard') }}">Test Device 2</a></td>
+               <td><a href="{{ url_for('dashboard') }}">192.168.1.2</a></td>
+               <td><a href="{{ url_for('dashboard') }}">Pending</a></td>
+            </tr>
+            <tr>
+               <td><a href="{{ url_for('dashboard') }}">Test Device 3</a></td>
+               <td><a href="{{ url_for('dashboard') }}">192.168.1.3</a></td>
+               <td><a href="{{ url_for('dashboard') }}">New</a></td>
+            </tr>
+         </tbody>
+      </table>
+   </div>
 </div>
 {% endblock %}
