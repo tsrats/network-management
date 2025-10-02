@@ -1,0 +1,327 @@
+/* ──────────────────────────────────────────────────────────────────────────────── */
+/* style.css – Simple but polished styling for a Flask app
+/* ──────────────────────────────────────────────────────────────────────────────── */
+
+/* ==============================
+   1. CSS Reset (very light)
+   ============================== */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* ==============================
+   2. Root Variables (theme)
+   ============================== */
+:root {
+    --primary: #13487d;          /* Dark blue-grey */
+    --primary-light: #397dc2;    /* Lighter shade */
+    --accent: #e74c3c;           /* Red accent for buttons */
+    --accent-light: #c0392b;     /* Darker red for hover */
+    --bg: #f8f9fa;               /* Light background */
+    --surface: #ffffff;          /* Card & container background */
+    --text: #212529;             /* Body text color */
+    --text-muted: #6c757d;       /* Muted text */
+    --border: #dee2e6;           /* Default border */
+    --border-radius: 4px;
+    --transition: 0.3s ease;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", Roboto, "Helvetica Neue",
+                 Arial, "Noto Sans", sans-serif,
+                 "Apple Color Emoji", "Segoe UI Emoji",
+                 "Segoe UI Symbol", "Noto Color Emoji";
+    --font-mono: "Fira Code", "Source Code Pro", Menlo,
+                 Monaco, Consolas, "Courier New", monospace;
+}
+
+/* ==============================
+   3. Global Styles
+   ============================== */
+html {
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    background: var(--bg);
+    color: var(--text);
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+a {
+    color: var(--primary);
+    text-decoration: none;
+    transition: color var(--transition);
+}
+
+a:hover, a:focus {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+/* ==============================
+   4. Layout Containers
+   ============================== */
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: 1rem;
+    flex: 1 0 auto;
+}
+
+.main {
+    flex: 1 0 auto;
+}
+
+footer {
+    flex-shrink: 0;
+    background: var(--primary);
+    color: var(--surface);
+    padding: 1rem 0;
+    text-align: center;
+}
+
+/* ==============================
+   5. Header & Nav
+   ============================== */
+/* ────────────────────────────────────────────────────────────────────────────── */
+/*  Header bar – simple flex layout
+/* ────────────────────────────────────────────────────────────────────────────── */
+
+.header-bar {
+   /* 1️⃣  Layout */
+   display: flex;
+   justify-content: space-between;   /* space between left/right groups */
+   align-items: center;              /* vertical centering */
+   padding: 0.75rem 1rem;            /* spacing inside the bar */
+
+   /* 2️⃣  Background / colors */
+   background: var(--primary);       /* dark blue‑grey (see :root) */
+   color: var(--surface);            /* white text */
+   font-weight: 600;
+}
+
+.header-bar a {
+   color: inherit;                   /* use the same color as the bar */
+   text-decoration: none;
+   padding: 0.5rem 0.75rem;
+   transition: background var(--transition);
+}
+
+.header-bar a:hover,
+.header-bar a:focus {
+   background: var(--primary-light);
+   border-radius: var(--border-radius);
+}
+
+/* 3️⃣  Utility groups for left/right side */
+.header-left,
+.header-right {
+   display: flex;
+   align-items: center;
+}
+
+.header-right a + a { /* add spacing between right‑hand links */
+   margin-left: 0.75rem;
+}
+
+/* 4️⃣  Optional: make the header sticky (always on top) */
+.header-bar.sticky {
+   position: sticky;
+   top: 0;
+   z-index: 1000;                    /* above other content */
+}
+
+/* 5️⃣  Media query – stack on very narrow screens */
+@media (max-width: 480px) {
+   .header-bar {
+       flex-direction: column;        /* stack vertically */
+       align-items: flex-start;
+   }
+   .header-right {
+       margin-top: 0.5rem;
+   }
+}
+/* header {
+    background: var(--primary);
+    color: var(--surface);
+    padding: 1rem 0;
+}
+
+header .logo {
+    font-size: 1.5rem;
+    font-weight: 700;
+} */
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 0.5rem;
+}
+
+nav a {
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--border-radius);
+    transition: background var(--transition);
+}
+
+nav a:hover, nav a:focus {
+    background: var(--primary-light);
+}
+
+/* ==============================
+   6. Buttons
+   ============================== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition);
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: var(--surface);
+}
+
+.btn-primary:hover, .btn-primary:focus {
+    background: var(--accent-light);
+}
+
+.btn-secondary {
+    background: var(--primary);
+    color: var(--surface);
+}
+
+.btn-secondary:hover, .btn-secondary:focus {
+    background: var(--primary-light);
+}
+
+/* ==============================
+   7. Forms
+   ============================== */
+form {
+    max-width: 600px;          /* or 80vw, 1000px, whatever you like */
+    margin-inline: left;       /* centers it */
+    display: grid;
+    gap: 1rem;
+}
+
+label {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--border-radius);
+    font-family: inherit;
+    font-size: 1rem;
+    transition: border-color var(--transition);
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+/* ==============================
+   8. Tables
+   ============================== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+th, td {
+    padding: 0.75rem 0.5rem;
+    border: 1px solid var(--border);
+    text-align: left;
+}
+
+th {
+    background: var(--primary);
+    color: var(--surface);
+}
+
+tr:nth-child(even) {
+    background: var(--surface);
+}
+
+tr:hover {
+    background: var(--bg);
+}
+
+/* ==============================
+   9. Cards
+   ============================== */
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--border-radius);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    padding: 1rem;
+    transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.12);
+}
+
+.card-header {
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.5rem;
+}
+
+/* ==============================
+   10. Utility Helpers
+   ============================== */
+.text-muted {
+    color: var(--text-muted);
+}
+
+.mt-1 { margin-top: 0.25rem; }
+.mt-2 { margin-top: 0.5rem; }
+.mt-3 { margin-top: 1rem; }
+.mb-1 { margin-bottom: 0.25rem; }
+.mb-2 { margin-bottom: 0.5rem; }
+.mb-3 { margin-bottom: 1rem; }
+
+/* ==============================
+   11. Responsive Tweaks
+   ============================== */
+@media (max-width: 600px) {
+    nav {
+        flex-direction: column;
+    }
+    header .logo {
+        text-align: center;
+    }
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}

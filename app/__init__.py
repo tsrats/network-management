@@ -1,4 +1,5 @@
 import os
+from datetime import datetime
 from flask import Flask, g, request, redirect, session, render_template, jsonify
 from app.supabase import supabase, user_context_processor
 from app.decorators import login_required, token_required
@@ -12,6 +13,10 @@ app.context_processor(user_context_processor)
 app.register_blueprint(auth)
 app.register_blueprint(account)
 
+@app.context_processor
+def inject_now():
+    return {'now': datetime.utcnow()}
+    
 @app.teardown_appcontext
 def close_supabase(e=None):
     g.pop("supabase", None)
