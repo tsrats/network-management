@@ -95,7 +95,7 @@ a:hover, a:focus {
 footer {
     flex-shrink: 0;
     background: var(--primary);
-    color: var(--surface);
+    color: var(--text-hd);
     padding: 1rem 0;
     text-align: center;
 }
