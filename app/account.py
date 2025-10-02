@@ -13,7 +13,8 @@ account.context_processor(user_context_processor)
 def home():
     profile = get_profile_by_user()
     token = get_token_by_user()
-    return render_template("account/index.html", profile=profile, token=token)
+    token_hidden = token[:3] + "*" * len(token[3:])
+    return render_template("account/index.html", profile=profile, token=token_hidden)
 
 @account.route("/upload_token", methods=["POST"])
 @login_required
