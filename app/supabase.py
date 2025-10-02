@@ -51,17 +51,22 @@ def insert_token_for_user(token):
         enc = fernet.encrypt(token.encode())
         awx_token = base64.b64encode(enc).decode()
         if id:
-            #id = uuid.UUID(id)
-            response = (
-                supabase.table("awx_tokens")
-                .upsert({"awx_token": awx_token, "user_id": id})
-                .execute()
-            )
-            resp = response.data
-            if resp:
-                return "Token saved"
+            session = supabase.auth.get_session()
+            token = session.access_token
+            if token:
+                supabase.postgrest.auth(token=token)
+                response = (
+                    supabase.table("awx_tokens")
+                    .upsert({"awx_token": awx_token, "user_id": id})
+                    .execute()
+                )
+                resp = response.data
+                if resp:
+                    return "Token saved"
+                else:
+                    return "Token save failed"   
             else:
-                return "Token save failed"   
+                return "No access token found"
         else:
             return "No ID Found"   
     except (AuthApiError, AuthRetryableError):
@@ -74,21 +79,27 @@ def get_token_by_user():
         id = user.id if user is not None else None
         
         if id:
-            id = uuid.UUID(id)
-            response = (
-                supabase.table("awx_tokens")
-                .select("*")
-                .match({"user_id": id})
-                .execute()
-            )
-            resp = response.data
-            if resp:
-                result = resp[0]["awx_token"]
-                raw = base64.b64decode(result)
-                token = fernet.decrypt(raw).decode()
-                return(token)
+            session = supabase.auth.get_session()
+            token = session.access_token
+            if token:
+                id = uuid.UUID(id)
+                supabase.postgrest.auth(token=token)
+                response = (
+                    supabase.table("awx_tokens")
+                    .select("*")
+                    .match({"user_id": id})
+                    .execute()
+                )
+                resp = response.data
+                if resp:
+                    result = resp[0]["awx_token"]
+                    raw = base64.b64decode(result)
+                    token = fernet.decrypt(raw).decode()
+                    return(token)
+                else:
+                    return "No AWX Token defined"   
             else:
-                return "No AWX Token defined"   
+                return "No access token found"
         else:
             return "No ID Found"   
     except (AuthApiError, AuthRetryableError):
