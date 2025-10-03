@@ -1,9 +1,8 @@
 import os
-from flask import Blueprint, request, redirect, session, render_template, url_for#, flash
+from flask import Blueprint, request, redirect, url_for#, session, render_template, flash
 from app.supabase import supabase
 from gotrue.errors import AuthApiError
 from app.keycloak import keycloak_admin
-# import sys
 
 auth = Blueprint("auth", __name__, url_prefix="/auth")
 supabase_key = os.environ.get("SUPABASE_KEY", "")
@@ -31,7 +30,6 @@ def callback():
         res = supabase.auth.exchange_code_for_session({"auth_code": code})
         
     claims = supabase.auth.get_claims()
-    # print('std', file=sys.stdout)
     groups = keycloak_admin.get_user_groups(claims['claims']['user_metadata']['sub'])
     if groups:
         if any(group["path"] == "/systems" for group in groups):

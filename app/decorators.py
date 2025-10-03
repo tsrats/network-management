@@ -1,6 +1,6 @@
 from functools import wraps
 from typing import Union
-from flask import redirect, session, url_for, request
+from flask import redirect, url_for, request#, session
 from gotrue.errors import AuthApiError, AuthRetryableError
 from gotrue.types import UserResponse
 from app.supabase import get_token_by_user, supabase

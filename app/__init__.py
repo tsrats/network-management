@@ -1,7 +1,7 @@
 import os
 from datetime import datetime
-from flask import Flask, g, request, redirect, session, render_template, jsonify
-from app.supabase import supabase, user_context_processor
+from flask import Flask, g, render_template#, jsonify, request, redirect, session
+from app.supabase import user_context_processor#, supabase
 from app.decorators import login_required, token_required
 from app.auth import auth
 from app.account import account
