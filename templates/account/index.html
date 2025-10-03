@@ -6,17 +6,7 @@
 {% block content %}
 <div class="container">
     <div class="container">
-        Hi {{ name }}, to use this application, you must add an Oauth2 Token from your AWX account here first.
-    </div>
-    <div class="container">
-        <div class="card">
-            {% if token %}Your current AWX token is {{ token }}{% endif %}
-            <form action="{{ url_for('account.insert_token') }}" method="post">
-                <label for="token">{% if token%}Change your{% else %}Add your{% endif %} AWX OAuth2 Token:</label>
-                <input type="text" id="token" name="token" required>
-                <input type="submit" value="Submit">
-            </form>
-        </div>
+        Hi {{ name }}! {% if token%}You can now use this app. Your token is {{ token }}{% else %}To use this application, you must add an Oauth2 Token from your AWX account here first. Click <a href="{{ url_for('account.create_awx_token') }}">here</a> to automatically create a token on AWX.{% endif %} 
     </div>
 </div>
 {% endblock %}

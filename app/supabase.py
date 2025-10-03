@@ -42,14 +42,16 @@ def user_context_processor():
     except (AuthApiError, AuthRetryableError):
         return dict(user=None, app_name=app_name)
         
-def insert_token_for_user(token):
+def insert_token_for_user(access_token, refresh_token):
     try:
         resp = supabase.auth.get_user()
         user = resp.user if resp is not None else None
         id = user.id if user is not None else None
         
-        enc = fernet.encrypt(token.encode())
-        awx_token = base64.b64encode(enc).decode()
+        access_enc = fernet.encrypt(access_token.encode())
+        access_encoded = base64.b64encode(access_enc).decode()
+        refresh_enc = fernet.encrypt(refresh_token.encode())
+        refresh_encoded = base64.b64encode(refresh_enc).decode()
         if id:
             session = supabase.auth.get_session()
             token = session.access_token
@@ -57,16 +59,16 @@ def insert_token_for_user(token):
                 supabase.postgrest.auth(token=token)
                 response = (
                     supabase.table("awx_tokens")
-                    .upsert({"awx_token": awx_token, "user_id": id})
+                    .upsert({"awx_token":access_encoded, "refresh_token":refresh_encoded, "user_id": id})
                     .execute()
                 )
                 resp = response.data
                 if resp:
-                    return "Token saved"
+                    return "Tokens saved"
                 else:
-                    return "Token save failed"   
+                    return "Tokens save failed"   
             else:
-                return "No access token found"
+                return "No tokens found"
         else:
             return "No ID Found"   
     except (AuthApiError, AuthRetryableError):
