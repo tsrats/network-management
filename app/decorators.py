@@ -3,7 +3,7 @@ from typing import Union
 from flask import redirect, session, url_for, request
 from gotrue.errors import AuthApiError, AuthRetryableError
 from gotrue.types import UserResponse
-from app.supabase import get_profile_by_user, supabase
+from app.supabase import get_token_by_user, supabase
 
 def login_required(f):
     @wraps(f)
@@ -28,20 +28,20 @@ def login_required(f):
 def token_required(f):
     @wraps(f)
     def decorated(*args, **kwargs):
-        incomplete_profile = False
+        missing_token = False
         try:
-            # get profile and profile_info
-            profile = get_profile_by_user()
+            # get AWX token for user
+            token = get_token_by_user()
     
-            if profile and profile["display_name"] is None:
-                incomplete_profile = True
+            if token is None:
+                missing_token = True
         except AuthApiError:
-            incomplete_profile = True
+            missing_token = True
         except AuthRetryableError:
-            incomplete_profile = True
+            missing_token = True
     
-        if incomplete_profile:
-            return redirect(url_for("account.update"))
+        if missing_token:
+            return redirect(url_for("account.home"))
     
         return f(*args, **kwargs)
     

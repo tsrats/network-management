@@ -2,8 +2,9 @@ import json
 import requests
 from flask import Blueprint, redirect, render_template, flash, request, session, url_for
 from gotrue.errors import AuthApiError
-from app.supabase import get_profile_by_user, insert_token_for_user, user_context_processor, supabase, get_token_by_user#, TokenAccess, get_token_by_user
+from app.supabase import insert_token_for_user, user_context_processor, supabase, get_token_by_user#, TokenAccess, get_token_by_user
 from app.decorators import login_required
+from app.keycloak import keycloak_admin
 
 account = Blueprint("account", __name__, url_prefix="/account")
 account.context_processor(user_context_processor)
@@ -11,11 +12,16 @@ account.context_processor(user_context_processor)
 @account.route("/")
 @login_required
 def home():
-    profile = get_profile_by_user()
     token = get_token_by_user()
-    token_hidden = token[:3] + "*" * len(token[3:])
-    return render_template("account/index.html", profile=profile, token=token_hidden)
-
+    claims = supabase.auth.get_claims()
+    user_info = keycloak_admin.get_user(claims['claims']['user_metadata']['sub'])
+    name = user_info['firstName']
+    if token:
+        token_hidden = token[:3] + "*" * len(token[3:])
+        return render_template("account/index.html", name=name, token=token_hidden)
+    else:
+        return render_template("account/index.html", name=name)
+        
 @account.route("/upload_token", methods=["POST"])
 @login_required
 def insert_token():

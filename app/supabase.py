@@ -97,7 +97,7 @@ def get_token_by_user():
                     token = fernet.decrypt(raw).decode()
                     return(token)
                 else:
-                    return "No AWX Token defined"   
+                    return None  
             else:
                 return "No access token found"
         else:
