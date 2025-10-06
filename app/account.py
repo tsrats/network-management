@@ -20,6 +20,7 @@ token_url = awx_host + "/api/o/token/"
 client_id = os.getenv("AWX_CLIENT_ID", "")
 client_secret = os.getenv("AWX_CLIENT_SECRET", "")
 redirect_uri = os.environ.get("AWX_REDIRECT_URI", "")
+base_url = os.environ.get("BASE_URL", "")
 ###
 
 @account.route("/")
@@ -33,14 +34,15 @@ def home():
         token_hidden = token[:3] + "*" * len(token[3:])
         return render_template("account/index.html", name=name, token=token_hidden)
     else:
-        return render_template("account/index.html", name=name)
+        awx_sso = awx_host + "/sso/login/oidc/"
+        return render_template("account/index.html", name=name, awx_host=awx_sso)
         
-@account.route("/upload_token", methods=["POST"])
-@login_required
-def insert_token():
-    data = request.form
-    insert_token_for_user(data["token"])
-    return redirect(url_for("account.home"))
+# @account.route("/upload_token", methods=["POST"])
+# @login_required
+# def insert_token():
+    # data = request.form
+    # insert_token_for_user(data["token"])
+    # return redirect(url_for("account.home"))
     
 @account.route("/create_token")
 @login_required
@@ -69,7 +71,7 @@ def awx_callback():
     """
     awx = OAuth2Session(client_id, redirect_uri=redirect_uri, state=session['oauth_state'])
     response = awx.fetch_token(token_url, client_secret=client_secret,
-        authorization_response=request.url)
+        authorization_response=base_url)
     # At this point you can fetch protected resources but lets save
     # the token and show how this is done from a persisted token
     # in /profile.
