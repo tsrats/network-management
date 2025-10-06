@@ -4,5 +4,11 @@
     "name" : "Python"
   },
   "extensionTemplate" : "virtualenv",
+  "extensionValues" : {
+    "args" : [
+      "run"
+    ],
+    "module" : "flask"
+  },
   "openLogOnRun" : "start"
 }
