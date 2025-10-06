@@ -24,6 +24,8 @@
     --accent-light: #c0392b;     /* Darker red for hover */
     --bg: #f8f9fa;               /* Light background */
     --surface: #ffffff;          /* Card & container background */
+    --table: #c5c5c5;            /* Table row backgroud */
+    --table-alt: #e3e2e2;        /* Table row backgroud */
     --text-hd: #ffffff;          /* Header color */
     --text: #212529;             /* Body text color */
     --text-muted: #6c757d;       /* Muted text */
@@ -45,6 +47,8 @@
     --primary-light: #9dc7f1;    /* Lighter shade */
     --bg        : #121212;    /* Dark background */
     --surface   : #262626;    /* Card & container background */
+    --table     : #2f2f2f;            /* Table row backgroud */
+    --table-alt : #444444;        /* Table row backgroud */
     --text      : #e0e0e0;
     --text-hd   : #d4d4d4
     --table-bg  : #1e1e1e;
@@ -282,8 +286,12 @@ th {
     color: var(--text-hd);
 }
 
+tr {
+  background: var(--table)
+}
+
 tr:nth-child(even) {
-    background: var(--surface);
+    background: var(--table-alt);
 }
 
 tr:hover {

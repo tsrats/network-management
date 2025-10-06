@@ -1,7 +1,7 @@
 import os
 from datetime import datetime
-from flask import Flask, g, render_template#, jsonify, request, redirect, session
-from app.supabase import user_context_processor#, supabase
+from flask import Flask, g, render_template, request#, jsonify, redirect, session
+from app.supabase import user_context_processor, get_devices, get_device, get_device_interfaces, get_interface#, supabase
 from app.decorators import login_required, token_required
 from app.auth import auth
 from app.account import account
@@ -34,8 +34,28 @@ def denied():
 @login_required
 @token_required
 def dashboard():
-    return render_template("dashboard.html")
+    devices = get_devices()
+    return render_template("dashboard.html", devices=devices)
 
+@app.route("/device")
+@login_required
+@token_required
+def device():
+    id = request.args.get('id', default='')
+    device = get_device(id)
+    interfaces = get_device_interfaces(id)
+    return render_template("device.html", device=device[0], interfaces=interfaces)
+    
+@app.route("/interface")
+@login_required
+@token_required
+def interface():
+    id = request.args.get('id', default='')
+    interface = get_interface(id)
+    return(interface[0])
+    interfaces = get_device_interfaces(id)
+    return render_template("device.html", device=device[0], interfaces=interfaces)
+        
 # ---------------- Run ----------------
 if __name__ == "__main__":
     app.run(debug=True)

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+  <head>
     {% block head %}
       <meta charset="UTF-8">
       <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -8,12 +8,12 @@
       <title>{% block title %}{% endblock %} - {{ app_name }}</title>
       <link rel="stylesheet" href="{{ url_for('static', filename='basic.css') }}">
     {% endblock %}
-</head>
-<body>
-  {% block header %}{% endblock %}
-  {% block body %}{% endblock %}
-  <footer class="footer">
+  </head>
+  <body>
+    {% block header %}{% endblock %}
+    {% block body %}{% endblock %}
+    <footer class="footer">
       &copy; {{ now.year }} Khoury IT
-  </footer>
-</body>
+    </footer>
+  </body>
 </html>

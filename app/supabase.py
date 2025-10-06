@@ -106,3 +106,42 @@ def get_token_by_user():
             return "No ID Found"   
     except (AuthApiError, AuthRetryableError):
         return "Other error occured"    
+        
+def get_devices():
+    response = (
+        supabase.table("devices")
+        .select("*")
+        .execute()
+    )
+    resp = response.data
+    return(resp)
+    
+def get_device(id):
+    response = (
+        supabase.table("devices")
+        .select("*")
+        .match({"id": id})
+        .execute()
+    )
+    resp = response.data
+    return(resp)
+    
+def get_device_interfaces(id):
+    response = (
+        supabase.table("interfaces")
+        .select("*")
+        .match({"device_id": id})
+        .execute()
+    )
+    resp = response.data
+    return(resp)
+    
+def get_interface(id):
+    response = (
+        supabase.table("interfaces")
+        .select("*")
+        .match({"id": id})
+        .execute()
+    )
+    resp = response.data
+    return(resp)

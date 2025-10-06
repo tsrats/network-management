@@ -5,20 +5,25 @@
 
 {% block content %}
 <div class="container">
-    <div class="container">
-        <h2>Hi {{ name }}!</h2>
-        {% if token%}
-            You can now use this app. Your token is {{ token }}
-        {% else %}
-            To use this application, you must add an Oauth2 Token from your AWX account here first.
-            <div class="container">
-                <ol>
-                    <li>Login in to <a href="{{ awx_host }}" target="_blank">AWX</a> using SSO first.</li>
-                    <li>Click <a href="{{ url_for('account.create_awx_token') }}">here</a> to go through the flow to create a token on AWX.</li>
-                    <li>Page will refresh and show your masked token.</li>
-                </ol>
-            </div>
-        {% endif %} 
-    </div>
+  <div class="container">
+    <h2>Hi {{ name }}!</h2>
+    {% if token%}
+      <div class="container">
+        You can now use this app. Your token is {{ token }}
+      </div>
+      <div class="container">
+        Here is some information about you
+      </div>
+    {% else %}
+      To use this application, you must add an Oauth2 Token from your AWX account here first.
+      <div class="container">
+        <ol>
+          <li>Login in to <a href="{{ awx_host }}" target="_blank">AWX</a> using SSO first.</li>
+          <li>Click <a href="{{ url_for('account.create_awx_token') }}">here</a> to go through the flow to create a token on AWX.</li>
+          <li>Page will refresh and show your masked token.</li>
+        </ol>
+      </div>
+    {% endif %} 
+  </div>
 </div>
 {% endblock %}

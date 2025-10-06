@@ -1,0 +1,32 @@
+{% extends "layout.html" %}
+
+{% block title %}{{device.name}} Interfaces{% endblock %}
+
+{% block content %}
+<div class="container">
+  <b>Name:</b> {{ device.name }}<br  />
+  <b>IP:</b> {{ device.ip }}<br  />
+  <b>Status:</b> {{ device.status }}<br  />
+  <b>Interfaces:</b>
+  <div class="clickable-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+          <th>VLAN(s)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for interface in interfaces %}
+        <tr>
+          <td><a href="{{ url_for('interface', id=interface['id']) }}">{{ interface.name }}</a></td>
+          <td><a href="{{ url_for('interface', id=interface['id']) }}">{{ interface.description }}</a></td>
+          <td><a href="{{ url_for('interface', id=interface['id']) }}">{{ interface.vlan }}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
