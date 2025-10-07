@@ -1,6 +1,6 @@
 from functools import wraps
 from typing import Union
-from flask import redirect, url_for, request#, session
+from flask import redirect, url_for, request, session
 from gotrue.errors import AuthApiError, AuthRetryableError
 from gotrue.types import UserResponse
 from app.supabase import get_token_by_user, supabase
@@ -30,8 +30,11 @@ def token_required(f):
     def decorated(*args, **kwargs):
         missing_token = False
         try:
-            # get AWX token for user
-            token = get_token_by_user()
+            if session['awx_token']:
+                token = session['awx_token']
+            else:
+                # get AWX token for user and save it to session in the process
+                token = get_token_by_user()
     
             if token is None:
                 missing_token = True

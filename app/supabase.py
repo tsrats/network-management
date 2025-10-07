@@ -3,7 +3,7 @@ import os
 import base64
 # import requests
 import uuid
-from flask import g
+from flask import g, session
 from werkzeug.local import LocalProxy
 from supabase.client import Client, ClientOptions
 from app.flask_storage import FlaskSessionStorage
@@ -81,8 +81,8 @@ def get_token_by_user():
         id = user.id if user is not None else None
         
         if id:
-            session = supabase.auth.get_session()
-            token = session.access_token
+            auth_session = supabase.auth.get_session()
+            token = auth_session.access_token
             if token:
                 id = uuid.UUID(id)
                 supabase.postgrest.auth(token=token)
@@ -97,6 +97,7 @@ def get_token_by_user():
                     result = resp[0]["awx_token"]
                     raw = base64.b64decode(result)
                     token = fernet.decrypt(raw).decode()
+                    session['awx_token'] = token
                     return(token)
                 else:
                     return None  
