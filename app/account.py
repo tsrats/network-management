@@ -1,11 +1,6 @@
 import os
-#import json
-#from awxkit import client
-#from oauthlib import oauth2
-#import requests
 from flask import Blueprint, redirect, render_template, request, url_for, session#, jsonify, flash
-#from gotrue.errors import AuthApiError
-from app.supabase import insert_token_for_user, user_context_processor, supabase, get_token_by_user#, TokenAccess, get_token_by_user
+from app.supabase import supabase, insert_token_for_user, user_context_processor, get_token_by_user#, TokenAccess, get_token_by_user
 from app.decorators import login_required
 from app.keycloak import keycloak_admin
 from requests_oauthlib import OAuth2Session
@@ -36,13 +31,6 @@ def home():
         return render_template("account/index.html", name=name, token=token_hidden)
     else:
         return render_template("account/index.html", name=name, awx_host=awx_sso)
-        
-# @account.route("/upload_token", methods=["POST"])
-# @login_required
-# def insert_token():
-    # data = request.form
-    # insert_token_for_user(data["token"])
-    # return redirect(url_for("account.home"))
     
 # Copied from https://requests-oauthlib.readthedocs.io/en/latest/examples/real_world_example.html
 

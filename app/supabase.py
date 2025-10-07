@@ -106,7 +106,7 @@ def get_token_by_user():
             return "No ID Found"   
     except (AuthApiError, AuthRetryableError):
         return "Other error occured"    
-        
+
 def get_devices():
     response = (
         supabase.table("devices")

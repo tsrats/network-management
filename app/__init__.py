@@ -1,10 +1,12 @@
 import os
+import json
 from datetime import datetime
-from flask import Flask, g, render_template, request#, jsonify, redirect, session
+from flask import Flask, g, render_template, request#, jsonify#, redirect, session
 from app.supabase import user_context_processor, get_devices, get_device, get_device_interfaces, get_interface#, supabase
 from app.decorators import login_required, token_required
 from app.auth import auth
 from app.account import account
+from app.awx import get_groups
 
 # ---------------- Configuration ----------------
 app = Flask(__name__, template_folder="../templates", static_folder="../static")
@@ -55,7 +57,16 @@ def interface():
     return(interface[0])
     interfaces = get_device_interfaces(id)
     return render_template("device.html", device=device[0], interfaces=interfaces)
-        
+
+@app.route("/groups")
+@login_required
+@token_required
+def groups():
+    groups = get_groups()
+    #print(groups.results[2].name)
+    nexus = [group for group in groups.results if "nxos9000v" in group.name]
+    return(json.loads(str(nexus)))
+
 # ---------------- Run ----------------
 if __name__ == "__main__":
     app.run(debug=True)
