@@ -1,9 +1,11 @@
 import os
-from flask import Blueprint, redirect, render_template, request, url_for, session#, jsonify, flash
+import json
+from flask import Blueprint, redirect, render_template, request, url_for, session#, jsonify#, flash
 from app.supabase import supabase, insert_token_for_user, user_context_processor, get_token_by_user#, TokenAccess, get_token_by_user
 from app.decorators import login_required
 from app.keycloak import keycloak_admin
 from requests_oauthlib import OAuth2Session
+from app.awx import api_client, get_me
 
 account = Blueprint("account", __name__, url_prefix="/account")
 account.context_processor(user_context_processor)
@@ -27,8 +29,11 @@ def home():
     user_info = keycloak_admin.get_user(claims['claims']['user_metadata']['sub'])
     name = user_info['firstName']
     if token:
+        client = api_client()
+        me = get_me(client)
+        me = json.loads(str(me['results'][0]))
         token_hidden = token[:3] + "*" * len(token[3:])
-        return render_template("account/index.html", name=name, token=token_hidden)
+        return render_template("account/index.html", name=name, token=token_hidden, me=json.dumps(me, indent=4))
     else:
         return render_template("account/index.html", name=name, awx_host=awx_sso)
     

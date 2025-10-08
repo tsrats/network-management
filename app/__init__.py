@@ -6,7 +6,7 @@ from app.supabase import user_context_processor, get_devices, get_device, get_de
 from app.decorators import login_required, token_required
 from app.auth import auth
 from app.account import account
-from app.awx import get_groups
+from app.awx import api_client, get_groups 
 
 # ---------------- Configuration ----------------
 app = Flask(__name__, template_folder="../templates", static_folder="../static")
@@ -62,7 +62,8 @@ def interface():
 @login_required
 @token_required
 def groups():
-    groups = get_groups()
+    client = api_client()
+    groups = get_groups(client)
     #print(groups.results[2].name)
     nexus = [group for group in groups.results if "nxos9000v" in group.name]
     return(json.loads(str(nexus)))
