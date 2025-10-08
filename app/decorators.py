@@ -30,7 +30,7 @@ def token_required(f):
     def decorated(*args, **kwargs):
         missing_token = False
         try:
-            if session['awx_token']:
+            if 'awx_token' in session:
                 token = session['awx_token']
             else:
                 # get AWX token for user and save it to session in the process
