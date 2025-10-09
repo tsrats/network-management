@@ -19,6 +19,7 @@ def api_client():
     
 def get_me(api_client):
     me = api_client.me.get()
+    me = me['results'][0]
     return(me)
 
 def get_groups(api_client):

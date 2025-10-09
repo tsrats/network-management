@@ -22,6 +22,7 @@
     --primary-light: #397dc2;    /* Lighter shade */
     --accent: #e74c3c;           /* Red accent for buttons */
     --accent-light: #c0392b;     /* Darker red for hover */
+    --nav-bg: #737373
     --bg: #f8f9fa;               /* Light background */
     --surface: #ffffff;          /* Card & container background */
     --table: #c5c5c5;            /* Table row backgroud */
@@ -30,7 +31,7 @@
     --text: #212529;             /* Body text color */
     --text-muted: #6c757d;       /* Muted text */
     --border: #dee2e6;           /* Default border */
-    --border-radius: 4px;
+    --border-radius: 8px;
     --transition: 0.3s ease;
     --font-sans: system-ui, -apple-system, BlinkMacSystemFont,
                  "Segoe UI", Roboto, "Helvetica Neue",
@@ -191,6 +192,7 @@ nav a {
     padding: 0.5rem 0.75rem;
     border-radius: var(--border-radius);
     transition: background var(--transition);
+    color: var(--nav-bg);
 }
 
 nav a:hover, nav a:focus {
@@ -223,12 +225,12 @@ nav a:hover, nav a:focus {
 }
 
 .btn-secondary {
-    background: var(--primary);
+    background: var(--surface);
     color: var(--surface);
 }
 
 .btn-secondary:hover, .btn-secondary:focus {
-    background: var(--primary-light);
+    background: var(--surface);
 }
 
 /* ==============================

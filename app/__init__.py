@@ -54,9 +54,11 @@ def device():
 def interface():
     id = request.args.get('id', default='')
     interface = get_interface(id)
-    return(interface[0])
-    interfaces = get_device_interfaces(id)
-    return render_template("device.html", device=device[0], interfaces=interfaces)
+    device = request.args.get('device', default='')
+    device = get_device(device)
+    # return(interface[0])
+    # interfaces = get_device_interfaces(id)
+    return render_template("interface.html", device=device[0], interface=interface[0])
 
 @app.route("/groups")
 @login_required

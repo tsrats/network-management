@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+
+{% block title %}{{device.name}} {{ interface.name }}{% endblock %}
+
+{% block content %}
+<br  />
+<div class="nav">
+  <button class="btn btn-secondary">
+    <a href="{{ url_for('device', id=device['id']) }}">Back to interface table</a>
+  </button>
+</div>
+<div class="container">
+  <b>Name:</b> {{ device.name }}<br  />
+  <b>IP:</b> {{ device.ip }}<br  />
+  <b>Status:</b> {{ device.status }}<br  />
+  <b>Interface:</b> {{ interface.name }}<br />
+  <div class="container">
+    <b>Description:</b><input type="text" value="{{ interface.description }}"><br />
+    <b>VLAN(s):</b><input type="text" value="{{ interface.vlan }}"><br />
+    <br /><input type="submit" value="Submit">
+  </div>
+</div>
+{% endblock %}

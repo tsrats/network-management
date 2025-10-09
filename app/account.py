@@ -31,7 +31,7 @@ def home():
     if token:
         client = api_client()
         me = get_me(client)
-        me = json.loads(str(me['results'][0]))
+        me = json.loads(str(me))
         token_hidden = token[:3] + "*" * len(token[3:])
         return render_template("account/index.html", name=name, token=token_hidden, me=json.dumps(me, indent=4))
     else:
