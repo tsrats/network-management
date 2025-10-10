@@ -3,21 +3,20 @@
 {% block title %}{{device.name}} {{ interface.name }}{% endblock %}
 
 {% block content %}
-<br  />
-<div class="nav">
-  <button class="btn btn-secondary">
-    <a href="{{ url_for('device', id=device['id']) }}">Back to interface table</a>
-  </button>
-</div>
+
+<ul class="navigation">
+  <li class="device-name">Current device: {{ device.name }} ({{ device.ip }})</li>
+  <li><a href="{{ url_for('device', device_id=device['id']) }}">Interfaces</a></li>
+  <li><a href="{{ url_for('vlans', device_id=device['id']) }}">Vlans</a></li>
+  <li><a href="{{ url_for('groups') }}">Groups</a></li>
+  <li class="device-status">Current Status: {{ device.status }}</li>
+</ul>
+
+
 <div class="container">
-  <b>Name:</b> {{ device.name }}<br  />
-  <b>IP:</b> {{ device.ip }}<br  />
-  <b>Status:</b> {{ device.status }}<br  />
-  <b>Interface:</b> {{ interface.name }}<br />
-  <div class="container">
-    <b>Description:</b><input type="text" value="{{ interface.description }}"><br />
-    <b>VLAN(s):</b><input type="text" value="{{ interface.vlan }}"><br />
-    <br /><input type="submit" value="Submit">
-  </div>
+  <b>Interface:</b><input type="text" value="{{ interface.name }}" disabled><br />
+  <b>Description:</b><input type="text" value="{{ interface.description }}"><br />
+  <b>VLAN(s):</b><input type="text" value="{{ interface.vlan }}"><br />
+  <br /><input type="submit" value="Submit">
 </div>
 {% endblock %}

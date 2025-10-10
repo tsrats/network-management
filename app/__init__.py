@@ -2,7 +2,7 @@ import os
 import json
 from datetime import datetime
 from flask import Flask, g, render_template, request#, jsonify#, redirect, session
-from app.supabase import user_context_processor, get_devices, get_device, get_device_interfaces, get_interface#, supabase
+from app.supabase import user_context_processor, get_devices, get_device, get_device_interfaces, get_interface, get_vlans, get_vlan#, supabase
 from app.decorators import login_required, token_required
 from app.auth import auth
 from app.account import account
@@ -43,23 +43,40 @@ def dashboard():
 @login_required
 @token_required
 def device():
-    id = request.args.get('id', default='')
-    device = get_device(id)
-    interfaces = get_device_interfaces(id)
+    device_id = request.args.get('device_id', default='')
+    device = get_device(device_id)
+    interfaces = get_device_interfaces(device_id)
     return render_template("device.html", device=device[0], interfaces=interfaces)
     
 @app.route("/interface")
 @login_required
 @token_required
 def interface():
-    id = request.args.get('id', default='')
-    interface = get_interface(id)
-    device = request.args.get('device', default='')
-    device = get_device(device)
-    # return(interface[0])
-    # interfaces = get_device_interfaces(id)
+    interface_id = request.args.get('id', default='')
+    interface = get_interface(interface_id)
+    device_id = request.args.get('device_id', default='')
+    device = get_device(device_id)
     return render_template("interface.html", device=device[0], interface=interface[0])
 
+@app.route("/vlans")
+@login_required
+@token_required
+def vlans():
+    device_id = request.args.get('device_id', default='')
+    vlans = get_vlans(device_id)
+    device = get_device(device_id)
+    return render_template("vlans.html", device=device[0], vlans=vlans)
+
+@app.route("/vlan")
+@login_required
+@token_required
+def vlan():
+    device_id = request.args.get('device_id', default='')
+    vlan_id = request.args.get('vlan', default='')
+    vlan = get_vlan(vlan_id)
+    device = get_device(device_id)
+    return render_template("vlan.html", device=device[0], vlan=vlan[0])
+        
 @app.route("/groups")
 @login_required
 @token_required

@@ -19,7 +19,6 @@
     --primary: #13487d;          /* Dark blue-grey */
     --primary-light: #397dc2;    /* Lighter shade */
     --links: #13487d;          /* Dark blue-grey */
-    --primary-light: #397dc2;    /* Lighter shade */
     --accent: #e74c3c;           /* Red accent for buttons */
     --accent-light: #c0392b;     /* Darker red for hover */
     --nav-bg: #737373
@@ -45,7 +44,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --links   : #4d9be9;          /* Dark blue-grey */
-    --primary-light: #9dc7f1;    /* Lighter shade */
+    --primary-light: #397dc2;    /* Lighter shade */
     --bg        : #121212;    /* Dark background */
     --surface   : #262626;    /* Card & container background */
     --table     : #2f2f2f;            /* Table row backgroud */
@@ -181,14 +180,87 @@ header .logo {
     font-weight: 700;
 } */
 
-nav {
+/* Navigation BS */
+.navigation {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: flex-start;
+  
+  list-style: none;
+  margin: 0; 
+  background: var(--primary-light);
+}
+
+.navigation a  {
+  text-decoration: none;
+  display: block;
+  padding: 1em;
+  color: white;
+}
+
+.navigation a:hover {
+  background: #1565C0;
+}
+
+.navigation .device-name {
+  text-decoration: none;
+  display: block;
+  padding: 1em;
+  color: white;
+}
+
+.navigation .device-status {
+  justify-self: flex-end;
+  text-decoration: none;
+  display: block;
+  padding: 1em;
+  color: white;
+}
+
+.navigation li:last-child {
+  margin-left: auto; /* Pushes the last item to the right */
+}
+
+@media all and (max-width: 800px) {
+  .navigation {
+    justify-content: space-around;
+  }
+}
+
+@media all and (max-width: 600px) {
+  .navigation {
+    flex-flow: column wrap;
+    padding: 0;
+  }
+  .navigation a { 
+    text-align: center; 
+    padding: 10px;
+    border-top: 1px solid rgba(255, 255, 255,0.3); 
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1); 
+  }
+  .navigation li:last-of-type a {
+    border-bottom: none;
+  }
+}
+
+/* nav {
     display: flex;
-    flex-wrap: wrap;
+    flex-flow: row wrap;
+    justify-content: flex-start;
+    align-items: center;            
+    padding: 0.75rem 1rem; 
     gap: 1rem;
-    margin-top: 0.5rem;
+    margin-top: 0.5rem; 
+}
+
+nav button {
+    align-self: auto;
+    justify-self: center;
+    padding: 0.5rem 0.75rem;
 }
 
 nav a {
+    align-self: auto;
     padding: 0.5rem 0.75rem;
     border-radius: var(--border-radius);
     transition: background var(--transition);
@@ -197,7 +269,7 @@ nav a {
 
 nav a:hover, nav a:focus {
     background: var(--primary-light);
-}
+} */
 
 /* ==============================
    6. Buttons
@@ -261,6 +333,10 @@ input, select, textarea {
 input:focus, select:focus, textarea:focus {
     outline: none;
     border-color: var(--accent);
+}
+
+input:disabled {
+  background-color: lightgray;
 }
 
 textarea {

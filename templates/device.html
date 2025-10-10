@@ -3,10 +3,16 @@
 {% block title %}{{device.name}} Interfaces{% endblock %}
 
 {% block content %}
+
+<ul class="navigation">
+  <li class="device-name">Current device: {{ device.name }} ({{ device.ip }})</li>
+  <li><a href="{{ url_for('device', device_id=device['id']) }}">Interfaces</a></li>
+  <li><a href="{{ url_for('vlans', device_id=device['id']) }}">Vlans</a></li>
+  <li><a href="{{ url_for('groups') }}">Groups</a></li>
+  <li class="device-status">Current Status: {{ device.status }}</li>
+</ul>
+
 <div class="container">
-  <b>Name:</b> {{ device.name }}<br  />
-  <b>IP:</b> {{ device.ip }}<br  />
-  <b>Status:</b> {{ device.status }}<br  />
   <b>Interfaces:</b>
   <div class="clickable-table">
     <table>
@@ -20,9 +26,9 @@
       <tbody>
         {% for interface in interfaces %}
         <tr>
-          <td><a href="{{ url_for('interface', id=interface['id'], device=interface['device_id']) }}">{{ interface.name }}</a></td>
-          <td><a href="{{ url_for('interface', id=interface['id'], device=interface['device_id']) }}">{{ interface.description }}</a></td>
-          <td><a href="{{ url_for('interface', id=interface['id'], device=interface['device_id']) }}">{{ interface.vlan }}</a></td>
+          <td><a href="{{ url_for('interface', id=interface['id'], device_id=interface['device_id']) }}">{{ interface.name }}</a></td>
+          <td><a href="{{ url_for('interface', id=interface['id'], device_id=interface['device_id']) }}">{{ interface.description }}</a></td>
+          <td><a href="{{ url_for('interface', id=interface['id'], device_id=interface['device_id']) }}">{{ interface.vlan }}</a></td>
         </tr>
         {% endfor %}
       </tbody>

@@ -16,9 +16,9 @@
       <tbody>
       {% for device in devices %}
         <tr>
-          <td><a href="{{ url_for('device', id=device['id']) }}">{{ device.name }}</a></td>
-          <td><a href="{{ url_for('device', id=device['id']) }}">{{ device.ip }}</a></td>
-          <td><a href="{{ url_for('device', id=device['id']) }}">{{ device.status }}</a></td>
+          <td><a href="{{ url_for('device', device_id=device['id']) }}">{{ device.name }}</a></td>
+          <td><a href="{{ url_for('device', device_id=device['id']) }}">{{ device.ip }}</a></td>
+          <td><a href="{{ url_for('device', device_id=device['id']) }}">{{ device.status }}</a></td>
         </tr>
       {% endfor %}
       </tbody>

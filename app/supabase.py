@@ -146,3 +146,24 @@ def get_interface(id):
     )
     resp = response.data
     return(resp)
+    
+def get_vlans(id):
+    response = (
+        supabase.table("vlans")
+        .select("*")
+        .match({"device_id": id})
+        .order("vlan_id", desc=False)
+        .execute()
+    )
+    resp = response.data
+    return(resp)
+    
+def get_vlan(id):
+    response = (
+        supabase.table("vlans")
+        .select("*")
+        .match({"id": id})
+        .execute()
+    )
+    resp = response.data
+    return(resp)
