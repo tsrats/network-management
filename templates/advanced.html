@@ -1,0 +1,10 @@
+{% extends "layout.html" %}
+
+{% block title %}{{device.name}} Advanced{% endblock %}
+
+{% block content %}
+<h2><center>AWX Info</center></h2>
+<div class="container">
+  <pre><code>{{ info }}</code></pre>
+</div>
+{% endblock %}

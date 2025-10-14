@@ -95,9 +95,10 @@ def vlan():
 @supa_auth_required
 def advanced():
     device_id = request.args.get('device_id', default='')
+    device = get_device(device_id)
     client = api_client()
-    device = get_awx_device(client, device_id)
-    return(json.loads(str(device)))
+    info = get_awx_device(client, device_id)
+    return render_template("advanced.html", device=device[0], info=info)
     #print(groups.results[2].name)
     # nexus = [group for group in groups.results if "nxos9000v" in group.name]
     # return(json.loads(str(nexus)))
