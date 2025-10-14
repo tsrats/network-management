@@ -25,10 +25,10 @@
 {% block body %}
   {% if device %}
     <ul class="navigation">
-      <li class="device-name">Current device: {{ device.name }} ({{ device.ip }})</li>
-      <li><a href="{{ url_for('device', device_id=device['id']) }}">Interfaces</a></li>
-      <li><a href="{{ url_for('device_vlans', device_id=device['id']) }}">Vlans</a></li>
-      <li><a href="{{ url_for('advanced', device_id=device['id']) }}">Advanced</a></li>
+      <li><a href="{{ url_for('device.device', device_id=device['id']) }}">Current device: {{ device.name }} ({{ device.ip }})</a></li>
+      <li><a href="{{ url_for('device.interfaces', device_id=device['id']) }}">Interfaces</a></li>
+      <li><a href="{{ url_for('device.device_vlans', device_id=device['id']) }}">Vlans</a></li>
+      <li><a href="{{ url_for('device.advanced', device_id=device['id']) }}">Advanced</a></li>
       <li class="device-status">Current Status: {{ device.status }}</li>
     </ul>
   {% endif %}

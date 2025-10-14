@@ -17,9 +17,9 @@
       <tbody>
         {% for interface in interfaces %}
         <tr>
-          <td><a href="{{ url_for('interface', id=interface['id'], device_id=interface['device_id']) }}">{{ interface.name }}</a></td>
-          <td><a href="{{ url_for('interface', id=interface['id'], device_id=interface['device_id']) }}">{{ interface.description }}</a></td>
-          <td><a href="{{ url_for('interface', id=interface['id'], device_id=interface['device_id']) }}">{{ interface.vlan }}</a></td>
+          <td><a href="{{ url_for('device.interface', id=interface['id'], device_id=interface['device_id']) }}">{{ interface.name }}</a></td>
+          <td><a href="{{ url_for('device.interface', id=interface['id'], device_id=interface['device_id']) }}">{{ interface.description }}</a></td>
+          <td><a href="{{ url_for('device.interface', id=interface['id'], device_id=interface['device_id']) }}">{{ interface.vlan }}</a></td>
         </tr>
         {% endfor %}
       </tbody>
