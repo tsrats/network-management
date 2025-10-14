@@ -3,17 +3,8 @@
 {% block title %}{{device.name}} Interfaces{% endblock %}
 
 {% block content %}
-
-<ul class="navigation">
-  <li class="device-name">Current device: {{ device.name }} ({{ device.ip }})</li>
-  <li><a href="{{ url_for('device', device_id=device['id']) }}">Interfaces</a></li>
-  <li><a href="{{ url_for('vlans', device_id=device['id']) }}">Vlans</a></li>
-  <li><a href="{{ url_for('groups') }}">Groups</a></li>
-  <li class="device-status">Current Status: {{ device.status }}</li>
-</ul>
-
+<h2><center>Interfaces</center></h2>
 <div class="container">
-  <b>Interfaces:</b>
   <div class="clickable-table">
     <table>
       <thead>

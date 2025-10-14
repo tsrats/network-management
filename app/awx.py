@@ -22,6 +22,10 @@ def get_me(api_client):
     me = me['results'][0]
     return(me)
 
-def get_groups(api_client):
+def get_awx_groups(api_client):
     groups = api_client.groups.get()
     return(groups)
+
+def get_awx_device(api_client, id):
+    device = api_client.hosts.get(id=id)
+    return(device)

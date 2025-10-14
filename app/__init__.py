@@ -3,10 +3,10 @@ import json
 from datetime import datetime
 from flask import Flask, g, render_template, request#, jsonify#, redirect, session
 from app.supabase import user_context_processor, get_devices, get_device, get_device_interfaces, get_interface, get_vlans, get_vlan#, supabase
-from app.decorators import login_required, token_required
+from app.decorators import login_required, token_required, supa_auth_required
 from app.auth import auth
 from app.account import account
-from app.awx import api_client, get_groups 
+from app.awx import api_client, get_awx_device #, get_awx_groups
 
 # ---------------- Configuration ----------------
 app = Flask(__name__, template_folder="../templates", static_folder="../static")
@@ -32,16 +32,26 @@ def index():
 def denied():
     return render_template("unauthorized.html")
 
-@app.route("/dashboard")
+@app.route("/devices")
 @login_required
 @token_required
-def dashboard():
+@supa_auth_required
+def devices():
     devices = get_devices()
-    return render_template("dashboard.html", devices=devices)
+    return render_template("devices.html", devices=devices)
+    
+@app.route("/vlans")
+@login_required
+@token_required
+@supa_auth_required
+def vlans():
+    vlans = get_vlans()
+    return render_template("vlans.html", vlans=vlans)
 
 @app.route("/device")
 @login_required
 @token_required
+@supa_auth_required
 def device():
     device_id = request.args.get('device_id', default='')
     device = get_device(device_id)
@@ -51,6 +61,7 @@ def device():
 @app.route("/interface")
 @login_required
 @token_required
+@supa_auth_required
 def interface():
     interface_id = request.args.get('id', default='')
     interface = get_interface(interface_id)
@@ -58,34 +69,38 @@ def interface():
     device = get_device(device_id)
     return render_template("interface.html", device=device[0], interface=interface[0])
 
-@app.route("/vlans")
+@app.route("/device-vlans")
 @login_required
 @token_required
-def vlans():
+@supa_auth_required
+def device_vlans():
     device_id = request.args.get('device_id', default='')
     vlans = get_vlans(device_id)
     device = get_device(device_id)
-    return render_template("vlans.html", device=device[0], vlans=vlans)
+    # return(vlans[0]['vlans'])
+    return render_template("device-vlans.html", device=device[0], vlans=vlans[0]['vlans'])
 
 @app.route("/vlan")
 @login_required
 @token_required
+@supa_auth_required
 def vlan():
-    device_id = request.args.get('device_id', default='')
     vlan_id = request.args.get('vlan', default='')
     vlan = get_vlan(vlan_id)
-    device = get_device(device_id)
-    return render_template("vlan.html", device=device[0], vlan=vlan[0])
+    return render_template("vlan.html", vlan=vlan[0])
         
-@app.route("/groups")
+@app.route("/advanced")
 @login_required
 @token_required
-def groups():
+@supa_auth_required
+def advanced():
+    device_id = request.args.get('device_id', default='')
     client = api_client()
-    groups = get_groups(client)
+    device = get_awx_device(client, device_id)
+    return(json.loads(str(device)))
     #print(groups.results[2].name)
-    nexus = [group for group in groups.results if "nxos9000v" in group.name]
-    return(json.loads(str(nexus)))
+    # nexus = [group for group in groups.results if "nxos9000v" in group.name]
+    # return(json.loads(str(nexus)))
 
 # ---------------- Run ----------------
 if __name__ == "__main__":

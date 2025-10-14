@@ -6,3 +6,4 @@ Flask
 awxkit
 cryptography
 requests-oauthlib
+simple-jwt-decode

@@ -109,6 +109,7 @@ def get_token_by_user():
         return "Other error occured"    
 
 def get_devices():
+    supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("devices")
         .select("*")
@@ -118,6 +119,7 @@ def get_devices():
     return(resp)
     
 def get_device(id):
+    supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("devices")
         .select("*")
@@ -128,6 +130,7 @@ def get_device(id):
     return(resp)
     
 def get_device_interfaces(id):
+    supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("interfaces")
         .select("*")
@@ -138,6 +141,7 @@ def get_device_interfaces(id):
     return(resp)
     
 def get_interface(id):
+    supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("interfaces")
         .select("*")
@@ -147,18 +151,28 @@ def get_interface(id):
     resp = response.data
     return(resp)
     
-def get_vlans(id):
-    response = (
-        supabase.table("vlans")
-        .select("*")
-        .match({"device_id": id})
-        .order("vlan_id", desc=False)
-        .execute()
-    )
+def get_vlans(device_id = 0):
+    supabase.postgrest.auth(token=session['supa_token'])
+    if device_id == 0:
+        response = (
+            supabase.table("vlans")
+            .select("*")
+            .order("vlan_id", desc=False)
+            .execute()
+        )
+    else:
+        response = (
+            supabase.table("devices")
+            .select("vlans(*)")
+            .match({"id": device_id})
+            .order("vlan_id", desc=False, foreign_table="vlans")
+            .execute()
+        )
     resp = response.data
     return(resp)
     
 def get_vlan(id):
+    supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("vlans")
         .select("*")

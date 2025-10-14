@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+
+{% block title %}{{device.name}} Vlans{% endblock %}
+
+{% block content %}
+<h2><center>VLANs</center></h2>
+<div class="container">
+  <div class="clickable-table">
+    <table>
+      <thead>
+        <tr>
+          <th>VLAN Id</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for vlan in vlans %}
+        <tr>
+          <td><a href="{{ url_for('vlan', vlan=vlan['id'], device_id=device['id']) }}">{{ vlan.vlan_id }}</a></td>
+          <td><a href="{{ url_for('vlan', vlan=vlan['id'], device_id=device['id']) }}">{{ vlan.description }}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

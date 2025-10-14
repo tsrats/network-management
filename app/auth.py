@@ -24,7 +24,7 @@ def signin():
 @auth.route("/callback")
 def callback():
     code = request.args.get("code")
-    next = request.args.get("next", "/dashboard")
+    next = request.args.get("next", "/devices")
     
     if code:
         res = supabase.auth.exchange_code_for_session({"auth_code": code})

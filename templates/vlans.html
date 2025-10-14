@@ -1,17 +1,9 @@
 {% extends "layout.html" %}
 
-{% block title %}{{device.name}} Vlans{% endblock %}
+{% block title %}Vlans{% endblock %}
 
 {% block content %}
-
-<ul class="navigation">
-  <li class="device-name">Current device: {{ device.name }} ({{ device.ip }})</li>
-  <li><a href="{{ url_for('device', device_id=device['id']) }}">Interfaces</a></li>
-  <li><a href="{{ url_for('vlans', device_id=device['id']) }}">Vlans</a></li>
-  <li><a href="{{ url_for('groups') }}">Groups</a></li>
-  <li class="device-status">Current Status: {{ device.status }}</li>
-</ul>
-
+<h2><center>Global VLANs</center></h2>
 <div class="container">
   <div class="clickable-table">
     <table>
@@ -24,8 +16,8 @@
       <tbody>
         {% for vlan in vlans %}
         <tr>
-          <td><a href="{{ url_for('vlan', vlan=vlan['id'], device_id=device['id']) }}">{{ vlan.vlan_id }}</a></td>
-          <td><a href="{{ url_for('vlan', vlan=vlan['id'], device_id=device['id']) }}">{{ vlan.description }}</a></td>
+          <td><a href="{{ url_for('vlan', vlan=vlan['id']) }}">{{ vlan.vlan_id }}</a></td>
+          <td><a href="{{ url_for('vlan', vlan=vlan['id']) }}">{{ vlan.description }}</a></td>
         </tr>
         {% endfor %}
       </tbody>

@@ -4,7 +4,8 @@
 {% block header %}
   <header class="header-bar sticky">
     <div class="header-left">
-      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('devices') }}">Devices</a>
+      <a href="{{ url_for('vlans') }}">VLANs</a>
     </div>
     <div class="header-right">
       <a href="{{ url_for('account.home') }}">Account</a>
@@ -22,6 +23,15 @@
 {% endblock %}
 
 {% block body %}
+  {% if device %}
+    <ul class="navigation">
+      <li class="device-name">Current device: {{ device.name }} ({{ device.ip }})</li>
+      <li><a href="{{ url_for('device', device_id=device['id']) }}">Interfaces</a></li>
+      <li><a href="{{ url_for('device_vlans', device_id=device['id']) }}">Vlans</a></li>
+      <li><a href="{{ url_for('advanced', device_id=device['id']) }}">Advanced</a></li>
+      <li class="device-status">Current Status: {{ device.status }}</li>
+    </ul>
+  {% endif %}
   {% block content %}{% endblock %}
 {% endblock %}
 
