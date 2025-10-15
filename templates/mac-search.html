@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+
+{% block title %}MAC Search{% endblock %}
+
+{% block content %}
+<h2><center>IP and MAC Search</center></h2>
+<div class="container">
+  <form action="{{ url_for("port_search")}}" method="post">
+    <label for="MAC">MAC Address:</label>
+    <input type="text" id="MAC" name="MAC" placeholder="MAC">
+    <label for="IP">IP Address:</label>
+    <input type="IP" id="IP" name="IP" placeholder="IP">
+    <button type="submit">Login</button>
+  </form>
+</div>
+{% if results %}
+<h2><center>Search Results</center></h2>
+<div class="container">
+  <div class="table">
+    <table>
+      <thead>
+        <tr>
+          <th>Device</th>
+          <th>Port</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for result in results %}
+        <tr>
+          <td>{{ result.device }}</a></td>
+          <td>{{ result.port }}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<h2><center>IP and MAC Search</center></h2>
+<div class="container">
+  <form action="{{ url_for("port_search")}}" method="post">
+    <label for="MAC">MAC Address:</label>
+    <input type="text" id="MAC" name="MAC" placeholder="MAC">
+    <label for="IP">IP Address:</label>
+    <input type="IP" id="IP" name="IP" placeholder="IP">
+    <button type="submit">Login</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

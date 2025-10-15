@@ -1,8 +1,10 @@
 import os
 from datetime import datetime
+from markupsafe import escape
 from flask import Flask, g, render_template, request#, jsonify#, redirect, session
 from app.supabase import user_context_processor, get_devices, get_vlans, get_vlan#, supabase
 from app.decorators import login_required, token_required, supa_auth_required
+from app.librenms import get_port_by_mac, get_port_by_ip
 from app.auth import auth
 from app.account import account
 from app.device import device_page
@@ -56,6 +58,29 @@ def vlan():
     vlan_id = request.args.get('vlan', default='')
     vlan = get_vlan(vlan_id)
     return render_template("vlan.html", vlan=vlan[0])
+
+@app.route("/port-search", methods=["GET", "POST"])
+@login_required
+@token_required
+@supa_auth_required
+def port_search():
+    if request.method == "POST":
+        try:
+            if request.form.get('IP'):
+                IP = request.form.get('IP')
+                results = get_port_by_ip(escape(IP))
+                if results == 0:
+                    return render_template("port-search.html", noresult=True)
+            if request.form.get('MAC'):
+                MAC = request.form.get('MAC')
+                results = get_port_by_mac(escape(MAC))
+                if results == 0:
+                    return render_template("port-search.html", noresult=True)
+            return render_template("port-search.html", results=results)
+        except NameError:
+            return render_template("port-search.html", noresult=True)
+    else:
+        return render_template("port-search.html")
 
 # ---------------- Run ----------------
 if __name__ == "__main__":

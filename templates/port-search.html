@@ -1,0 +1,52 @@
+{% extends "layout.html" %}
+
+{% block title %}MAC Search{% endblock %}
+
+{% block content %}
+{% if results %}
+<h2><center>Search Results</center></h2>
+<div class="container">
+  <div class="table">
+    <table style="width: 100%">
+      <colgroup>
+         <col span="1" style="width: 45%;">
+         <col span="1" style="width: 30%;">
+         <col span="1" style="width: 25%;">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Device</th>
+          <th>Name</th>
+          <th>Port</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for result in results %}
+        <tr>
+          <td>{{ result.device }}</td>
+          <td>{{ result.name }}</td>
+          <td>{{ result.port }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<h2><center>IP and MAC Search</center></h2>
+{% if noresult %}
+<center><h3>No results found!</h3></center>
+{% endif %}
+<div class="container">
+  <center>
+  <form action="{{ url_for("port_search")}}" method="post">
+    <label for="IP">IP Address:</label>
+    <input type="IP" id="IP" name="IP" placeholder="IP">
+    <label for="MAC">MAC Address:</label>
+    <input type="text" id="MAC" name="MAC" placeholder="MAC">
+    <button class="btn" type="submit">Search</button>
+  </form>
+  </center>
+</div>
+{% endif %}
+{% endblock %}
