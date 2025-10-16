@@ -70,7 +70,8 @@ def port_search():
             return redirect("/port-search?IP=" + IP)
         if request.args.get('IP'):
             IP = request.args.get('IP')
-            results = get_port_by_ip(escape(IP))
+            results,mac = get_port_by_ip(escape(IP))
+            ip = IP
             if results == 0:
                 return render_template("port-search.html", noresult=True)
         if request.form.get('MAC'):
@@ -79,9 +80,11 @@ def port_search():
         if request.args.get('MAC'):
             MAC = request.args.get('MAC')
             results = get_port_by_mac(escape(MAC))
+            mac = MAC
+            ip = 0
             if results == 0:
                 return render_template("port-search.html", noresult=True)
-        return render_template("port-search.html", results=results)
+        return render_template("port-search.html", results=results, mac=mac, ip=ip)
     except NameError:
         return render_template("port-search.html")
 

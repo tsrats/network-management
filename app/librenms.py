@@ -57,5 +57,7 @@ def get_port_by_ip(ip):
         device = text['devices'][0]['hostname']
         
         results.append({"port": port, "name": port_name, "device": device})
+        
+        mac = result['mac_address']
     
-    return(results)
+    return(results,mac)
