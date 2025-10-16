@@ -4,20 +4,25 @@
 
 {% block content %}
 <h2><center>Global VLANs</center></h2>
+<h3><center><a href="{{ url_for('run_load_vlans') }}">Load VLANs from Netbox</a></center></h3>
 <div class="container">
   <div class="clickable-table">
     <table>
       <thead>
         <tr>
+          <th>Site</th>
           <th>VLAN Id</th>
           <th>Description</th>
+          <th>Prefix</th>
         </tr>
       </thead>
       <tbody>
         {% for vlan in vlans %}
         <tr>
-          <td><a href="{{ url_for('vlan', vlan=vlan['id']) }}">{{ vlan.vlan_id }}</a></td>
-          <td><a href="{{ url_for('vlan', vlan=vlan['id']) }}">{{ vlan.description }}</a></td>
+          <td><a href="{{ url_for('vlans', site=vlan['site']) }}">{{ vlan.site }}</a></td>
+          <td><a href="{{ url_for('vlan_on_netbox', netbox_id=vlan['netbox_id']) }}" method="post">{{ vlan.vlan_id }}</td>
+          <td><a href="{{ url_for('vlan_on_netbox', netbox_id=vlan['netbox_id']) }}" method="post">{{ vlan.description }}</a></td>
+          <td><a href="{{ url_for('vlan_on_netbox', netbox_id=vlan['netbox_id']) }}" method="post">{{ vlan.prefix }}</a></td>
         </tr>
         {% endfor %}
       </tbody>

@@ -1,10 +1,12 @@
 import os
 from datetime import datetime
+from httpx._transports import default
 from markupsafe import escape
 from flask import Flask, g, render_template, request, redirect#, jsonify#, session
-from app.supabase import user_context_processor, get_devices, get_vlans, get_vlan#, supabase
+from app.supabase import user_context_processor, get_devices, get_vlans, get_vlan, load_vlans
 from app.decorators import login_required, token_required, supa_auth_required
 from app.librenms import get_port_by_mac, get_port_by_ip
+from app.netbox import nb_client, netbox_redirect, get_all_vlans
 from app.auth import auth
 from app.account import account
 from app.device import device_page
@@ -47,7 +49,11 @@ def devices():
 @token_required
 @supa_auth_required
 def vlans():
-    vlans = get_vlans()
+    site = request.args.get('site', default='')
+    if site:
+        vlans = get_vlans(site=site)
+    else:
+        vlans = get_vlans()
     return render_template("vlans.html", vlans=vlans)
 
 @app.route("/vlan")
@@ -58,6 +64,25 @@ def vlan():
     vlan_id = request.args.get('vlan', default='')
     vlan = get_vlan(vlan_id)
     return render_template("vlan.html", vlan=vlan[0])
+    
+@app.route("/load-vlans")
+@login_required
+@token_required
+@supa_auth_required
+def run_load_vlans():
+    nb = nb_client()
+    vlans = get_all_vlans(nb)
+    load_vlans(vlans)
+    return redirect("/vlans")
+    
+@app.route("/vlan-on-netbox")
+@login_required
+@token_required
+@supa_auth_required
+def vlan_on_netbox():
+    netbox_id = request.args.get('netbox_id')
+    url = netbox_redirect()
+    return redirect(url + "/ipam/vlans/" + netbox_id)
 
 @app.route("/port-search", methods=["GET", "POST"])
 @login_required

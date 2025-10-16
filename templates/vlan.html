@@ -1,11 +1,16 @@
 {% extends "layout.html" %}
 
-{% block title %}{{ vlan.id }}{% endblock %}
+{% block title %}VLAN {{ vlan.vlan_id }}{% endblock %}
 
 {% block content %}
 <div class="container">
-  <b>VLAN Id:</b><input type="text" value="{{ vlan.vlan_id }}"><br />
-  <b>Description:</b><input type="text" value="{{ vlan.description }}"><br />
-  <br /><input type="submit" value="Submit">
+  <b>VLAN Id:</b><input type="text" value="{{ vlan.vlan_id }}" disabled><br />
+  <b>Description:</b><input type="text" value="{{ vlan.description }}" disabled><br />
+  <b>Site:</b><input type="text" value="{{ vlan.site }}" disabled><br />
+  <b>Prefix:</b><input type="text" value="{{ vlan.prefix }}" disabled><br />
+  <br />
+  <form action="{{ url_for('vlan_on_netbox', netbox_id=vlan['netbox_id']) }}" method="post">
+    <button class="btn">See on Netbox</button>
+  </form>
 </div>
 {% endblock %}

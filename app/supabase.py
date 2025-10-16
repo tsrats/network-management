@@ -151,23 +151,31 @@ def get_interface(id):
     resp = response.data
     return(resp)
     
-def get_vlans(device_id = 0):
+def get_vlans(device_id = 0, site = 0):
     supabase.postgrest.auth(token=session['supa_token'])
-    if device_id == 0:
-        response = (
-            supabase.table("vlans")
-            .select("*")
-            .order("vlan_id", desc=False)
-            .execute()
-        )
-    else:
+    if device_id != 0:
         response = (
             supabase.table("devices")
             .select("vlans(*)")
             .match({"id": device_id})
-            .order("vlan_id", desc=False, foreign_table="vlans")
+            .order("site, vlan_id", desc=False, foreign_table="vlans")
             .execute()
         )
+    elif site != 0:
+        response = (
+            supabase.table("vlans")
+            .select("*")
+            .match({"site": site})
+            .order("site, vlan_id", desc=False)
+            .execute()
+        )
+    else:
+        response = (
+        supabase.table("vlans")
+        .select("*")
+        .order("site, vlan_id", desc=False)
+        .execute()
+    )
     resp = response.data
     return(resp)
     
@@ -176,8 +184,18 @@ def get_vlan(id):
     response = (
         supabase.table("vlans")
         .select("*")
-        .match({"id": id})
+        .match({"vlan_id": id})
         .execute()
     )
     resp = response.data
     return(resp)
+    
+def load_vlans(vlans):
+    supabase.postgrest.auth(token=session['supa_token'])
+    for vlan in vlans:
+        response = (
+            supabase.table("vlans")
+            .insert(vlan)
+            .execute()
+        )
+    return(response)
