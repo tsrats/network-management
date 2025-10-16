@@ -40,7 +40,7 @@ def get_port_by_ip(ip):
     r = requests.get(url, headers=headers)
     text = json.loads(r.text)
     if not text['arp']:
-        return(0)
+        return(0, 0)
 
     results = []
     
