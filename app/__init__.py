@@ -1,6 +1,5 @@
 import os
 from datetime import datetime
-from httpx._transports import default
 from markupsafe import escape
 from flask import Flask, g, render_template, request, redirect#, jsonify#, session
 from app.supabase import user_context_processor, get_devices, get_vlans, get_vlan, load_vlans
