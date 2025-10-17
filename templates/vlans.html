@@ -20,9 +20,9 @@
         {% for vlan in vlans %}
         <tr>
           <td><a href="{{ url_for('vlans', site=vlan['site']) }}">{{ vlan.site }}</a></td>
-          <td><a href="{{ url_for('vlan_on_netbox', netbox_id=vlan['netbox_id']) }}" method="post">{{ vlan.vlan_id }}</td>
-          <td><a href="{{ url_for('vlan_on_netbox', netbox_id=vlan['netbox_id']) }}" method="post">{{ vlan.description }}</a></td>
-          <td><a href="{{ url_for('vlan_on_netbox', netbox_id=vlan['netbox_id']) }}" method="post">{{ vlan.prefix }}</a></td>
+          <td><a href="{{ url_for('vlan_on_netbox', netbox_id=vlan['netbox_id']) }}" method="post" target="_blank">{{ vlan.vlan_id }}</td>
+          <td><a href="{{ url_for('vlan_on_netbox', netbox_id=vlan['netbox_id']) }}" method="post" target="_blank">{{ vlan.description }}</a></td>
+          <td><a href="{{ url_for('vlan_on_netbox', netbox_id=vlan['netbox_id']) }}" method="post" target="_blank">{{ vlan.prefix }}</a></td>
         </tr>
         {% endfor %}
       </tbody>

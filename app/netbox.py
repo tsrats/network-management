@@ -1,5 +1,5 @@
 import os
-import json
+#import json
 import pynetbox
 
 def nb_client():

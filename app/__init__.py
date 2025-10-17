@@ -5,7 +5,7 @@ from markupsafe import escape
 from flask import Flask, g, render_template, request, redirect#, jsonify#, session
 from app.supabase import user_context_processor, get_devices, get_vlans, get_vlan, load_vlans
 from app.decorators import login_required, token_required, supa_auth_required
-from app.librenms import get_port_by_mac, get_port_by_ip
+from app.librenms import get_port_by_mac, get_port_by_ip, libre_redirect
 from app.netbox import nb_client, netbox_redirect, get_all_vlans
 from app.auth import auth
 from app.account import account
@@ -112,6 +112,16 @@ def port_search():
         return render_template("port-search.html", results=results, mac=mac, ip=ip)
     except NameError:
         return render_template("port-search.html")
+        
+@app.route("/interface-on-libre")
+@login_required
+@token_required
+@supa_auth_required
+def interface_on_libre():
+    device_id = request.args.get('device_id')
+    port_id = request.args.get('port_id')
+    url = libre_redirect()
+    return redirect(url + "/device/device=" + device_id + "/tab=port/port=" + port_id + "/")
 
 # ---------------- Run ----------------
 if __name__ == "__main__":

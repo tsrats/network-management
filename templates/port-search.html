@@ -11,7 +11,7 @@
 <h2><center>Search Results for {{mac}}</center></h2>
 {% endif %}
 <div class="container">
-  <div class="table">
+  <div class="clickable-table">
     <table style="width: 100%">
       <colgroup>
          <col span="1" style="width: 45%;">
@@ -28,9 +28,9 @@
       <tbody>
         {% for result in results %}
         <tr>
-          <td>{{ result.device }}</td>
-          <td>{{ result.name }}</td>
-          <td>{{ result.port }}</td>
+          <td><a href="{{ url_for('interface_on_libre', device_id=result['device_id'], port_id=result['port_id']) }}" method="post" target="_blank">{{ result.device }}</a></td>
+          <td><a href="{{ url_for('interface_on_libre', device_id=result['device_id'], port_id=result['port_id']) }}" method="post" target="_blank">{{ result.name }}</a></td>
+          <td><a href="{{ url_for('interface_on_libre', device_id=result['device_id'], port_id=result['port_id']) }}" method="post" target="_blank">{{ result.port }}</a></td>
         </tr>
         {% endfor %}
       </tbody>
