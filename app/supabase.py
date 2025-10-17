@@ -193,9 +193,25 @@ def get_vlan(id):
 def load_vlans(vlans):
     supabase.postgrest.auth(token=session['supa_token'])
     for vlan in vlans:
-        response = (
+        result = (
             supabase.table("vlans")
-            .insert(vlan)
+            .select("id")
+            .match({"vlan_id": vlan['vlan_id'], "site": vlan['site']})
             .execute()
         )
+        if not result.data:
+            response = (
+                supabase.table("vlans")
+                .insert(vlan)
+                .execute()
+            )
+        else:
+            id = result.data[0]['id']
+            response = (
+                supabase.table("vlans")
+                .update(vlan)
+                .eq("id", id)
+                .execute()
+            )
+
     return(response)
