@@ -1,7 +1,5 @@
 import os
-#import json
 import base64
-# import requests
 import uuid
 from flask import g, session
 from werkzeug.local import LocalProxy
@@ -9,8 +7,6 @@ from supabase.client import Client, ClientOptions
 from app.flask_storage import FlaskSessionStorage
 from gotrue.errors import AuthApiError, AuthRetryableError
 from cryptography.fernet import Fernet
-# from gotrue.types import User
-# from typing import Union
 
 url = os.environ.get("SUPABASE_URL", "")
 key = os.environ.get("SUPABASE_KEY", "")
@@ -135,10 +131,37 @@ def get_device_interfaces(id):
         supabase.table("interfaces")
         .select("*")
         .match({"device_id": id})
+        .order("port_id")
         .execute()
     )
     resp = response.data
     return(resp)
+    
+def load_interfaces(id, interfaces):
+    supabase.postgrest.auth(token=session['supa_token'])
+    for interface in interfaces:
+        interface['device_id'] = id
+        result = (
+            supabase.table("interfaces")
+            .select("id")
+            .match({"port_id": interface['port_id']})
+            .execute()
+        )
+        if not result.data:
+            response = (
+                supabase.table("interfaces")
+                .insert(interface)
+                .execute()
+            )
+        else:
+            interface['id'] = result.data[0]['id']
+            response = (
+                supabase.table("interfaces")
+                .upsert(interface)
+                .execute()
+            )
+    
+    return(response)
     
 def get_interface(id):
     supabase.postgrest.auth(token=session['supa_token'])
@@ -206,11 +229,10 @@ def load_vlans(vlans):
                 .execute()
             )
         else:
-            id = result.data[0]['id']
+            vlan['id'] = result.data[0]['id']
             response = (
                 supabase.table("vlans")
-                .update(vlan)
-                .eq("id", id)
+                .upsert(vlan)
                 .execute()
             )
 

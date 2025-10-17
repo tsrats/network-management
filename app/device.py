@@ -1,7 +1,8 @@
-from flask import Blueprint, render_template, request
+from flask import Blueprint, render_template, request, url_for, redirect
 from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, get_vlans
 from app.decorators import login_required, token_required, supa_auth_required
 from app.awx import api_client, get_awx_device
+from app.librenms import update_device_interfaces
 
 device_page = Blueprint("device", __name__, url_prefix="/device")
 device_page.context_processor(user_context_processor)
@@ -24,6 +25,16 @@ def interfaces():
     device = get_device(device_id)
     interfaces = get_device_interfaces(device_id)
     return render_template("device/interfaces.html", device=device[0], interfaces=interfaces)
+
+@device_page.route("/load_interfaces", methods=["POST"])
+@login_required
+@token_required
+@supa_auth_required
+def run_load_interfaces():
+    libre_device_id = request.args.get('libre_device_id')
+    device_id = request.args.get('device_id', default='')
+    update_device_interfaces(device_id, libre_device_id)
+    return redirect(url_for("device.interfaces", device_id = device_id))
 
 @device_page.route("/interface")
 @login_required

@@ -4,8 +4,8 @@
 
 {% block content %}
 <div class="container">
-  <b>Interface:</b><input type="text" value="{{ interface.name }}" disabled><br />
-  <b>Description:</b><input type="text" value="{{ interface.description }}"><br />
+  <b>Interface:</b><input type="text" value="{{ interface.ifName }}" disabled><br />
+  <b>Description:</b><input type="text" value="{{ interface.ifAlias }}"><br />
   <b>VLAN(s):</b><input type="text" value="{{ interface.vlan }}"><br />
   <br /><input type="submit" value="Submit">
 </div>
