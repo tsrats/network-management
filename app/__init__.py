@@ -65,7 +65,7 @@ def vlan():
     vlan = get_vlan(vlan_id)
     return render_template("vlan.html", vlan=vlan[0])
     
-@app.route("/load-vlans")
+@app.route("/load-vlans", methods=["GET", "POST"])
 @login_required
 @token_required
 @supa_auth_required

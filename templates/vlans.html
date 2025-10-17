@@ -4,8 +4,15 @@
 
 {% block content %}
 <h2><center>Global VLANs</center></h2>
-<h3><center><a href="{{ url_for('run_load_vlans') }}">Load VLANs from Netbox</a></center></h3>
+<h3><center>
+  <form action="{{ url_for('run_load_vlans') }}" onsubmit="let x = document.getElementById('splash'); x.style.display = 'block';"  method="post">
+    <input type="submit" value="Load VLANs from Netbox"> 
+  </form>
+</center></h3>
 <div class="container">
+  <div id="splash" onload="myFunction()" style="display: none; margin:0;">
+    <div id="loader"></div>
+  </div>
   <div class="clickable-table">
     <table>
       <thead>

@@ -7,7 +7,7 @@
 {% if ip %}
 <h2><center>Search Results for {{ip}}</center></h2>
 <h3><center>
-  <form action="{{ url_for('port_search', MAC=mac)}}" onsubmit="let x = document.getElementById('splash'); x.style.display = 'block';"  method="post">
+  <form action="{{ url_for('port_search', MAC=mac) }}" onsubmit="let x = document.getElementById('splash'); x.style.display = 'block';"  method="post">
     <input type="submit" value="Locate device by mac"> 
   </form>
 </center></h3>
