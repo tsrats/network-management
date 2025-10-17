@@ -112,7 +112,7 @@ def port_search():
         return render_template("port-search.html", results=results, mac=mac, ip=ip)
     except NameError:
         return render_template("port-search.html")
-        
+    
 @app.route("/interface-on-libre")
 @login_required
 @token_required

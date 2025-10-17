@@ -1,16 +1,23 @@
 {% extends "layout.html" %}
 
-{% block title %}MAC Search{% endblock %}
+{% block title %}Port Search{% endblock %}
 
 {% block content %}
 {% if results %}
 {% if ip %}
 <h2><center>Search Results for {{ip}}</center></h2>
-<h3><center><a href="{{ url_for('port_search', MAC=mac) }}">Locate device by mac</a></center></h3>
+<h3><center>
+  <form action="{{ url_for('port_search', MAC=mac)}}" onsubmit="let x = document.getElementById('splash'); x.style.display = 'block';"  method="post">
+    <input type="submit" value="Locate device by mac"> 
+  </form>
+</center></h3>
 {% elif mac %}
 <h2><center>Search Results for {{mac}}</center></h2>
 {% endif %}
 <div class="container">
+  <div id="splash" onload="myFunction()" style="display: none; margin:0;">
+    <div id="loader"></div>
+  </div>
   <div class="clickable-table">
     <table style="width: 100%">
       <colgroup>
@@ -43,13 +50,17 @@
 <center><h3>No results found!</h3></center>
 {% endif %}
 <div class="container">
+  <div id="splash" onload="myFunction()" style="display: none; margin:0;">
+    <div id="loader"></div>
+  </div>
   <center>
-  <form action="{{ url_for('port_search')}}" method="post">
+  <form action="{{ url_for('port_search')}}" onsubmit="let x = document.getElementById('splash'); x.style.display = 'block';"  method="post">
     <label for="MAC">MAC Address:</label>
     <input type="text" id="MAC" name="MAC" placeholder="aa:bb:cc:dd:ee:ff">
     <label for="IP">IP Address:</label>
     <input type="IP" id="IP" name="IP" placeholder="10.200.123.1">
-    <button class="btn" type="submit">Search</button>
+    <input type="submit" value="Search">  
+    <!-- <button class="btn" type="submit">Search</button> -->
   </form>
   </center>
 </div>
