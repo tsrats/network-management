@@ -1,9 +1,9 @@
 from flask import Blueprint, render_template, request, url_for, redirect
-from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, get_vlans, set_device_external_ids, add_new_device
+from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site
 from app.decorators import login_required, token_required, supa_auth_required
 from app.awx import api_client, get_awx_device
 from app.netbox import netbox_redirect
-from app.librenms import update_device_interfaces, libre_redirect
+from app.librenms import update_device_interfaces, update_device_vlans, libre_redirect
 
 device_page = Blueprint("device", __name__, url_prefix="/device")
 device_page.context_processor(user_context_processor)
@@ -36,6 +36,17 @@ def run_load_interfaces():
     device_id = request.args.get('device_id', default='')
     update_device_interfaces(device_id, libre_device_id)
     return redirect(url_for("device.interfaces", device_id = device_id))
+    
+@device_page.route("/load_vlans", methods=["POST"])
+@login_required
+@token_required
+@supa_auth_required
+def run_load_vlans():
+    libre_device_id = request.args.get('libre_device_id')
+    device_id = request.args.get('device_id', default='')
+    device_site = get_device_site(device_id)
+    update_device_vlans(device_id, device_site[0]['site'], libre_device_id)
+    return redirect(url_for("device.device_vlans", device_id = device_id))
 
 @device_page.route("/interface")
 @login_required
@@ -98,8 +109,21 @@ def new_device():
     libre_device_id = request.form.get('Libre_id')
     netbox_device_id = request.form.get('Netbox_id')
     response = add_new_device(device_name, device_ip, libre_device_id, netbox_device_id)
-    print(response)
-    return redirect(url_for('device.device', device_id=response[0]['id']))
+    device_id = response[0]['id']
+    # run_load_interfaces(device_id, libre_device_id)
+    # run_load_vlans(device_id, libre_device_id)
+    return redirect(url_for('device.device', device_id=device_id))
+    
+@device_page.route("/set-device-site", methods=["GET", "POST"])
+@login_required
+@token_required
+@supa_auth_required
+def device_site():
+    device_id = request.args.get('device_id', default='')
+    site_name = request.form.get('site', default='')
+    set_device_site(device_id, site_name)
+    return redirect(url_for('device.advanced', device_id=device_id))
+
 
 @device_page.route("/advanced", methods=["GET", "POST"])
 @login_required
@@ -117,12 +141,14 @@ def advanced():
         return redirect(url_for('devices'))
     device = get_device(device_id)
     awx_info = bool(request.args.get('awx_info'))
+    sites = get_sites()
+    device_site = get_device_site(device_id)
     if awx_info == 1:
         client = api_client()
         info = get_awx_device(client, device_id)
         return render_template("device/advanced.html", device=device[0], info=info)
     else:
-        return render_template("device/advanced.html", device=device[0])
+        return render_template("device/advanced.html", device=device[0], sites=sites, device_site=device_site[0])
     #print(groups.results[2].name)
     # nexus = [group for group in groups.results if "nxos9000v" in group.name]
     # return(json.loads(str(nexus)))

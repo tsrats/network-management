@@ -7,11 +7,13 @@
   function openForm() {
      document.getElementById("editID").style.display = "block";
      document.getElementById("showAWX").style.display = "none";
+     document.getElementById("deviceSite").style.display = "none";
   }
   
   function closeForm() {
      document.getElementById("editID").style.display = "none";
      document.getElementById("showAWX").style.display = "block";
+     document.getElementById("deviceSite").style.display = "block";
   }
 </script>
 <h2><center>Advanced Device Options</center></h2>
@@ -57,8 +59,26 @@
       </form>
     </center>
   </div>
+  <div class="container" id="deviceSite">
+    <center>
+      Device Site (For VLAN):
+      <form action="{{ url_for('device.device_site', device_id=device['id']) }}" method="post">
+        <select name="site" id="site">
+          {% for site in sites %}
+          {% if site.site == device_site.site %}
+          <option selected="selected" value="{{site.site}}">{{site.site}}</option>
+          {% else %}
+          <option value="{{site.site}}">{{site.site}}</option>
+          {% endif %}
+          {% endfor %}
+        </select>
+        <input type="submit" value="Save Site">
+      </form>
+    </center>
+  </div>
   <div class="container" id="showAWX">
     <center>
+      Debugging:
       <form action="{{ url_for('device.advanced', device_id=device['id'], awx_info=True) }}" method="post">
         <input type="submit" value="Show AWX Info">
       </form>

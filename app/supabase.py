@@ -156,7 +156,7 @@ def get_device_interfaces(id):
     resp = response.data
     return(resp)
     
-def load_interfaces(id, interfaces):
+def load_device_interfaces(id, interfaces):
     supabase.postgrest.auth(token=session['supa_token'])
     for interface in interfaces:
         interface['device_id'] = id
@@ -193,6 +193,37 @@ def get_interface(id):
     resp = response.data
     return(resp)
     
+def load_device_vlans(device_id, device_site, vlans):
+    supabase.postgrest.auth(token=session['supa_token'])
+    if device_site != "Default":
+        site_list = '("' + device_site + '","Default")'
+    else:
+        site_list = '("Default")'
+    for vlan in vlans:
+        result = (
+            supabase.table("device_vlans")
+            .select("vlan_id")
+            .match({"device_id": device_id, "vlan_id": vlan['vlan_vlan']})
+            .execute()
+        )
+        if not result.data:
+            check_vlan = (
+                supabase.table("vlans")
+                .select("id")
+                .match({"vlan_id": vlan['vlan_vlan']})
+                .filter("site", "in", site_list)
+                .execute()
+            )
+            if check_vlan.data:
+                vlan_id = check_vlan.data[0]['id']
+                response = (
+                    supabase.table("device_vlans")
+                    .upsert({"device_id": device_id, "vlan_id": vlan_id})
+                    .execute()
+                )
+    
+    return(response)
+
 def get_vlans(device_id = 0, site = 0):
     supabase.postgrest.auth(token=session['supa_token'])
     if device_id != 0:
@@ -256,3 +287,34 @@ def load_vlans(vlans):
             )
 
     return(response)
+    
+def get_sites():
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("sites")
+        .select("*")
+        .execute()
+    )
+    resp = response.data
+    return(resp)
+    
+def get_device_site(id):
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("devices")
+        .select("site")
+        .match({"id": id})
+        .execute()
+    )
+    resp = response.data
+    return(resp)
+    
+def set_device_site(id, site):
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("devices")
+        .upsert({"id": id, "site": site})
+        .execute()
+    )
+    resp = response.data
+    return(resp)

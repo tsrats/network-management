@@ -1,7 +1,7 @@
 import os
 import json
 import requests
-from app.supabase import load_interfaces
+from app.supabase import load_device_interfaces, load_device_vlans
 
 def libre_redirect():
     url = os.environ.get("LIBRE_HOST", "")
@@ -18,7 +18,20 @@ def update_device_interfaces(device_id, libre_device_id):
     if text['status'] != "ok":
         return(0)
         
-    load_interfaces(device_id, text['ports'])
+    load_device_interfaces(device_id, text['ports'])
+    
+def update_device_vlans(device_id, device_site, libre_device_id):
+    base_url = os.environ.get("LIBRE_HOST", "")
+    token = os.environ.get("LIBRE_TOKEN", "")
+    
+    headers = {"X-Auth-Token": token}
+    url = base_url + "/api/v0/devices/" + libre_device_id + "/vlans?columns=vlan_vlan"
+    r = requests.get(url, headers=headers)
+    text = json.loads(r.text)
+    if text['status'] != "ok":
+        return(0)
+        
+    load_device_vlans(device_id, device_site, text['vlans'])
         
 def get_port_by_mac(mac):
     base_url = os.environ.get("LIBRE_HOST", "")

@@ -17,6 +17,9 @@
       <li onclick="openForm()">Add new device</li>
     </ul>
     <div class="form-popup" id="newDevice">
+        <div id="splash" onload="myFunction()" style="display: none; margin:0;">
+          <div id="loader"></div>
+        </div>
         <center>
           <form action="{{ url_for('device.new_device') }}" class="form-container" method="POST">
               <label for="Device_name"><b>Device Name</b></label>
@@ -27,7 +30,7 @@
               <input type="text" name="Libre_id" required>
               <label for="Netbox_id"><b>NetBox ID</b></label>
               <input type="text" name="Netbox_id" required>
-              <button type="submit" class="btn">Add</button>
+              <button type="submit" class="btn" onload="myFunction()"">Add</button>
               <button type="button" class="btn" onclick="closeForm()">Cancel</button>
           </form>
         </center>
