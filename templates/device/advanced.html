@@ -6,10 +6,12 @@
 <script>
   function openForm() {
      document.getElementById("editID").style.display = "block";
+     document.getElementById("showAWX").style.display = "none";
   }
   
   function closeForm() {
      document.getElementById("editID").style.display = "none";
+     document.getElementById("showAWX").style.display = "block";
   }
 </script>
 <style>
@@ -50,16 +52,18 @@
     </table>
   </div>
   <div class="form-popup" id="editID">
+    <center>
       <form action="{{ url_for('device.edit_device_id', device_id=device['id']) }}" class="form-container" method="POST">
           <label for="Libre_edit"><b>Edit LibreNMS ID</b></label>
           <input type="text" value="{{ device.libre_device_id }}" name="Libre_edit" required>
           <label for="Netbox_edit"><b>Edit NetBox ID</b></label>
           <input type="text" value="{{ device.netbox_device_id }}" name="Netbox_edit" required>
           <button type="submit" class="btn">Edit</button>
-          <button type="button" class="btn cancel" onclick="closeForm()">Close</button>
+          <button type="button" class="btn" onclick="closeForm()">Close</button>
       </form>
+    </center>
   </div>
-  <div class="container">
+  <div class="container" id="showAWX">
     <center>
       <form action="{{ url_for('device.advanced', device_id=device['id'], awx_info=True) }}" method="post">
         <input type="submit" value="Show AWX Info">
