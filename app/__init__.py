@@ -41,8 +41,8 @@ def denied():
 @supa_auth_required
 def devices():
     devices = get_devices()
-    return render_template("devices.html", devices=devices)
-    
+    return render_template("devices.html", devices=devices)   
+
 @app.route("/vlans")
 @login_required
 @token_required
@@ -121,6 +121,13 @@ def interface_on_libre():
     port_id = request.args.get('port_id')
     url = libre_redirect()
     return redirect(url + "/device/device=" + device_id + "/tab=port/port=" + port_id + "/")
+
+@app.route("/admin")
+@login_required
+@token_required
+@supa_auth_required
+def admin():
+        return render_template("admin.html")
 
 # ---------------- Run ----------------
 if __name__ == "__main__":

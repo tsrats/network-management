@@ -315,6 +315,10 @@ form {
     gap: 1rem;
 }
 
+.form-popup {
+  display: none;
+}
+
 label {
     font-weight: 600;
     margin-bottom: 0.25rem;

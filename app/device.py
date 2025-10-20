@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, url_for, redirect
-from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, get_vlans, set_device_external_ids
+from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, get_vlans, set_device_external_ids, add_new_device
 from app.decorators import login_required, token_required, supa_auth_required
 from app.awx import api_client, get_awx_device
 from app.netbox import netbox_redirect
@@ -87,6 +87,19 @@ def edit_device_id():
     netbox_device_id = request.form.get('Netbox_edit')
     set_device_external_ids(device_id, libre_device_id, netbox_device_id)
     return redirect(url_for('device.advanced', device_id=device_id))
+    
+@device_page.route("/add-new-device", methods=["GET", "POST"])
+@login_required
+@token_required
+@supa_auth_required
+def new_device():
+    device_name = request.form.get('Device_name')
+    device_ip = request.form.get('Device_ip')
+    libre_device_id = request.form.get('Libre_id')
+    netbox_device_id = request.form.get('Netbox_id')
+    response = add_new_device(device_name, device_ip, libre_device_id, netbox_device_id)
+    print(response)
+    return redirect(url_for('device.device', device_id=response[0]['id']))
 
 @device_page.route("/advanced", methods=["GET", "POST"])
 @login_required

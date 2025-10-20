@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+
+{% block title %}Tool Admin{% endblock %}
+
+{% block content %}
+<script>
+  function openForm() {
+     document.getElementById("newDevice").style.display = "block";
+  }
+  
+  function closeForm() {
+     document.getElementById("newDevice").style.display = "none";
+  }
+</script>
+<div class="container">
+    <ul>
+      <li onclick="openForm()">Add new device</li>
+    </ul>
+    <div class="form-popup" id="newDevice">
+        <center>
+          <form action="{{ url_for('device.new_device') }}" class="form-container" method="POST">
+              <label for="Device_name"><b>Device Name</b></label>
+              <input type="text" name="Device_name" required>
+              <label for="Device_ip"><b>Device IP</b></label>
+                <input type="text" name="Device_ip" required>
+              <label for="Libre_id"><b>LibreNMS ID</b></label>
+              <input type="text" name="Libre_id" required>
+              <label for="Netbox_id"><b>NetBox ID</b></label>
+              <input type="text" name="Netbox_id" required>
+              <button type="submit" class="btn">Add</button>
+              <button type="button" class="btn" onclick="closeForm()">Cancel</button>
+          </form>
+        </center>
+      </div>
+</div>
+{% endblock %}

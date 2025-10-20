@@ -125,6 +125,16 @@ def get_device(id):
     resp = response.data
     return(resp)
     
+def add_new_device(name, ip, libre_id, netbox_id):
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("devices")
+        .insert({'libre_device_id': libre_id, "netbox_device_id": netbox_id, "name": name, "ip": ip, "status": "New"})
+        .execute()
+    )
+    resp = response.data
+    return(resp)
+    
 def set_device_external_ids(id, libre_id, netbox_id):
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
