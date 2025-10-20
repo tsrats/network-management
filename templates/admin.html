@@ -29,16 +29,6 @@
         <option value="{{device.Device_name}},{{device.Libre_id}},{{device.Device_ip}},{{device.Netbox_id}},{{device.Site}}">{{device.Device_name}} ({{device.Device_ip}}) - Site: {{device.Site}}</option>
         {% endfor %}
       </select>
-      <!-- <label for="site"><b>Device Site</b></label>
-      <select name="site" id="site">
-        {% for site in sites %}
-        {% if site.site == "Default" %}
-        <option selected="selected" value="{{site.site}}">{{site.site}}</option>
-        {% else %}
-        <option value="{{site.site}}">{{site.site}}</option>
-        {% endif %}
-        {% endfor %}
-      </select> -->
       <button type="submit" class="btn" onload="myFunction()"">Add</button>
       <button type="button" class="btn" onclick="closeForm()">Cancel</button>
     </form>

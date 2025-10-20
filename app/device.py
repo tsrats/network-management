@@ -109,7 +109,7 @@ def new_device():
     libre_device_id = device_info.split(',')[1]
     device_ip = device_info.split(',')[2]
     netbox_device_id = device_info.split(',')[3]
-    site_name = request.form.get('site', default='')
+    site_name = device_info.split(',')[4]
     response = add_new_device(device_name, device_ip, libre_device_id, netbox_device_id)
     device_id = response[0]['id']
     set_device_site(device_id, site_name)
