@@ -54,7 +54,7 @@
     <div id="loader"></div>
   </div>
   <center>
-  <form action="{{ url_for('port_search')}}" onsubmit="let x = document.getElementById('splash'); x.style.display = 'block';"  method="post">
+  <form action="{{ url_for('port_search') }}" onsubmit="let x = document.getElementById('splash'); x.style.display = 'block';"  method="post">
     <label for="MAC">MAC Address:</label>
     <input type="text" id="MAC" name="MAC" placeholder="aa:bb:cc:dd:ee:ff">
     <label for="IP">IP Address:</label>

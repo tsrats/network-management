@@ -3,8 +3,69 @@
 {% block title %}{{device.name}} Advanced{% endblock %}
 
 {% block content %}
-<h2><center>AWX Info</center></h2>
+<script>
+  function openForm() {
+     document.getElementById("editID").style.display = "block";
+  }
+  
+  function closeForm() {
+     document.getElementById("editID").style.display = "none";
+  }
+</script>
+<style>
+  .form-popup {
+    display: none;
+    ...
+  }
+</style>
+<h2><center>Advanced Device Options</center></h2>
 <div class="container">
+  {% if info %}
+  <h3><center>AWX Info</center></h3>
   <pre><code>{{ info }}</code></pre>
+  {% else %}
+  <i><center>(click on a system name to open device in that system if applicable)</center></i>
+  <div class="clickable-table">
+    <table style="width: 100%">
+      <thead>
+        <tr>
+          <th>System</th>
+          <th>ID Number</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Supabase</td>
+          <td>{{device.id}}</td>
+        </tr>
+        <tr>
+          <td><a href="{{ url_for('device.device_on_libre', libre_device_id=device['libre_device_id']) }}" target="_blank">LibreNMS</a></td>
+          <td onclick="openForm()">{{device.libre_device_id}}</td>
+        </tr>
+        <tr>
+          <td><a href="{{ url_for('device.device_on_netbox', netbox_device_id=device['netbox_device_id']) }}" target="_blank">NetBox</a></td>
+          <td onclick="openForm()">{{device.netbox_device_id}}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="form-popup" id="editID">
+      <form action="{{ url_for('device.edit_device_id', device_id=device['id']) }}" class="form-container" method="POST">
+          <label for="Libre_edit"><b>Edit LibreNMS ID</b></label>
+          <input type="text" value="{{ device.libre_device_id }}" name="Libre_edit" required>
+          <label for="Netbox_edit"><b>Edit NetBox ID</b></label>
+          <input type="text" value="{{ device.netbox_device_id }}" name="Netbox_edit" required>
+          <button type="submit" class="btn">Edit</button>
+          <button type="button" class="btn cancel" onclick="closeForm()">Close</button>
+      </form>
+  </div>
+  <div class="container">
+    <center>
+      <form action="{{ url_for('device.advanced', device_id=device['id'], awx_info=True) }}" method="post">
+        <input type="submit" value="Show AWX Info">
+      </form>
+    </center>
+  </div>
+  {% endif %}
 </div>
 {% endblock %}

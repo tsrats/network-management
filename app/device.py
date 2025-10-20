@@ -1,8 +1,9 @@
 from flask import Blueprint, render_template, request, url_for, redirect
-from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, get_vlans
+from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, get_vlans, set_device_external_ids
 from app.decorators import login_required, token_required, supa_auth_required
 from app.awx import api_client, get_awx_device
-from app.librenms import update_device_interfaces
+from app.netbox import netbox_redirect
+from app.librenms import update_device_interfaces, libre_redirect
 
 device_page = Blueprint("device", __name__, url_prefix="/device")
 device_page.context_processor(user_context_processor)
@@ -57,17 +58,58 @@ def device_vlans():
     device = get_device(device_id)
     # return(vlans[0]['vlans'])
     return render_template("device/vlans.html", device=device[0], vlans=vlans[0]['vlans'])
+    
+@device_page.route("/device-on-libre")
+@login_required
+@token_required
+@supa_auth_required
+def device_on_libre():
+    libre_device_id = request.args.get('libre_device_id')
+    url = libre_redirect()
+    return redirect(url + "/device/device=" + libre_device_id + "/")
+    
+@device_page.route("/device-on-netbox")
+@login_required
+@token_required
+@supa_auth_required
+def device_on_netbox():
+    netbox_device_id = request.args.get('netbox_device_id')
+    url = netbox_redirect()
+    return redirect(url + "/dcim/devices/" + netbox_device_id + "/")
+    
+@device_page.route("/edit-id", methods=["GET", "POST"])
+@login_required
+@token_required
+@supa_auth_required
+def edit_device_id():
+    device_id = request.args.get('device_id')
+    libre_device_id = request.form.get('Libre_edit')
+    netbox_device_id = request.form.get('Netbox_edit')
+    set_device_external_ids(device_id, libre_device_id, netbox_device_id)
+    return redirect(url_for('device.advanced', device_id=device_id))
 
-@device_page.route("/advanced")
+@device_page.route("/advanced", methods=["GET", "POST"])
 @login_required
 @token_required
 @supa_auth_required
 def advanced():
-    device_id = request.args.get('device_id', default='')
+    try:
+        if request.form.get('device_id'):
+            device_id = request.form.get('device_id', default='')
+        else:
+            device_id = request.args.get('device_id', default='')
+    except NameError:
+        device_id = request.args.get('device_id', default='')
+    if not device_id:
+        return redirect(url_for('devices'))
     device = get_device(device_id)
-    client = api_client()
-    info = get_awx_device(client, device_id)
-    return render_template("device/advanced.html", device=device[0], info=info)
+    awx_info = bool(request.args.get('awx_info'))
+    if awx_info == 1:
+        client = api_client()
+        info = get_awx_device(client, device_id)
+        return render_template("device/advanced.html", device=device[0], info=info)
+    else:
+        return render_template("device/advanced.html", device=device[0])
     #print(groups.results[2].name)
     # nexus = [group for group in groups.results if "nxos9000v" in group.name]
     # return(json.loads(str(nexus)))
