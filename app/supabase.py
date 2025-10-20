@@ -125,6 +125,19 @@ def get_device(id):
     resp = response.data
     return(resp)
     
+def check_device_by_libre_id(id):
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("devices")
+        .select("*")
+        .match({"libre_device_id": id})
+        .execute()
+    )
+    if response.data:
+        return 1
+    else:
+        return 0
+    
 def add_new_device(name, ip, libre_id, netbox_id):
     supabase.postgrest.auth(token=session['supa_token'])
     response = (

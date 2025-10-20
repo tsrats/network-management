@@ -2,9 +2,9 @@ import os
 from datetime import datetime
 from markupsafe import escape
 from flask import Flask, g, render_template, request, redirect#, jsonify#, session
-from app.supabase import user_context_processor, get_devices, get_vlans, get_vlan, load_vlans
+from app.supabase import user_context_processor, get_devices, get_vlans, get_vlan, load_vlans, get_sites
 from app.decorators import login_required, token_required, supa_auth_required
-from app.librenms import get_port_by_mac, get_port_by_ip, libre_redirect
+from app.librenms import get_port_by_mac, get_port_by_ip, libre_redirect, get_new_devices_by_group
 from app.netbox import nb_client, netbox_redirect, get_all_vlans
 from app.auth import auth
 from app.account import account
@@ -127,7 +127,14 @@ def interface_on_libre():
 @token_required
 @supa_auth_required
 def admin():
+    lazy = request.args.get('lazy_load')
+    if lazy:
         return render_template("admin.html")
+    else:
+        new_device = request.args.get('new_device')
+        if new_device:
+            device_list = get_new_devices_by_group("cisco")
+            return render_template("admin.html", devices=device_list)
 
 # ---------------- Run ----------------
 if __name__ == "__main__":

@@ -12,6 +12,11 @@ def netbox_redirect():
     url = os.environ.get("NETBOX_HOST", "")
     return url
     
+def netbox_get_device(nb, name):
+    shorten_name = name.split('.')[0]
+    device = nb.dcim.devices.get(q=shorten_name)
+    return(device)
+    
 def get_all_vlans(nb):
     vlans = nb.ipam.vlans.all()
     results = []

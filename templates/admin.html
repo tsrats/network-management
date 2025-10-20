@@ -13,27 +13,37 @@
   }
 </script>
 <div class="container">
-    <ul>
-      <li onclick="openForm()">Add new device</li>
-    </ul>
-    <div class="form-popup" id="newDevice">
-        <div id="splash" onload="myFunction()" style="display: none; margin:0;">
-          <div id="loader"></div>
-        </div>
-        <center>
-          <form action="{{ url_for('device.new_device') }}" class="form-container" method="POST">
-              <label for="Device_name"><b>Device Name</b></label>
-              <input type="text" name="Device_name" required>
-              <label for="Device_ip"><b>Device IP</b></label>
-                <input type="text" name="Device_ip" required>
-              <label for="Libre_id"><b>LibreNMS ID</b></label>
-              <input type="text" name="Libre_id" required>
-              <label for="Netbox_id"><b>NetBox ID</b></label>
-              <input type="text" name="Netbox_id" required>
-              <button type="submit" class="btn" onload="myFunction()"">Add</button>
-              <button type="button" class="btn" onclick="closeForm()">Cancel</button>
-          </form>
-        </center>
-      </div>
+  <ul>
+    <li><a href="{{ url_for('admin', new_device=1)}}" onclick="let x = document.getElementById('splash'); x.style.display = 'block';">Add new device</a></li>
+  </ul>
+  <div id="splash" onload="myFunction()" style="display: none; margin:0;">
+    <div id="loader"></div>
+  </div>
+  {% if devices %}
+  <div class="form" id="newDevice">
+    <center>
+    <form action="{{ url_for('device.new_device') }}" onsubmit="let x = document.getElementById('splash'); document.getElementById('newDevice').style.display = 'none'; x.style.display = 'block';" class="form-container" method="POST">
+      <label for="device"><b>Device List</b></label>
+      <select name="device" id="device">
+        {% for device in devices %}
+        <option value="{{device.Device_name}},{{device.Libre_id}},{{device.Device_ip}},{{device.Netbox_id}},{{device.Site}}">{{device.Device_name}} ({{device.Device_ip}}) - Site: {{device.Site}}</option>
+        {% endfor %}
+      </select>
+      <!-- <label for="site"><b>Device Site</b></label>
+      <select name="site" id="site">
+        {% for site in sites %}
+        {% if site.site == "Default" %}
+        <option selected="selected" value="{{site.site}}">{{site.site}}</option>
+        {% else %}
+        <option value="{{site.site}}">{{site.site}}</option>
+        {% endif %}
+        {% endfor %}
+      </select> -->
+      <button type="submit" class="btn" onload="myFunction()"">Add</button>
+      <button type="button" class="btn" onclick="closeForm()">Cancel</button>
+    </form>
+    </center>
+  </div>
+  {% endif %}
 </div>
 {% endblock %}

@@ -1,11 +1,45 @@
 import os
 import json
 import requests
-from app.supabase import load_device_interfaces, load_device_vlans
+from app.supabase import load_device_interfaces, load_device_vlans, check_device_by_libre_id
+from app.netbox import nb_client, netbox_get_device
 
 def libre_redirect():
     url = os.environ.get("LIBRE_HOST", "")
     return url
+    
+def get_new_devices_by_group(group):
+    base_url = os.environ.get("LIBRE_HOST", "")
+    token = os.environ.get("LIBRE_TOKEN", "")
+    
+    headers = {"X-Auth-Token": token}
+    url = base_url + "/api/v0/devicegroups/" + group
+    r = requests.get(url, headers=headers)
+    text = json.loads(r.text)
+    if text['status'] != "ok":
+        return(0)
+        
+    devices = []
+    nb = nb_client()
+    
+    for device in text['devices']:
+        existing = check_device_by_libre_id(device['device_id'])
+        if not existing:
+            url = base_url + "/api/v0/devices/" + str(device['device_id'])
+            r = requests.get(url, headers=headers)
+            text = json.loads(r.text)
+            if text['status'] != "ok":
+                return(0)
+                
+            d = text['devices'][0]
+            netbox_info = netbox_get_device(nb, d['sysName'])
+            if netbox_info['site']['name'] == "Other":
+                site = "Default"
+            else:
+                site = netbox_info['site']['name']
+            devices.append({"Libre_id": d['device_id'], "Device_name": d['sysName'], "Device_ip": d['ip'], "Netbox_id": netbox_info['id'], "Site": site})
+
+    return(devices)
 
 def update_device_interfaces(device_id, libre_device_id):
     base_url = os.environ.get("LIBRE_HOST", "")
