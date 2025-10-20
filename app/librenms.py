@@ -34,18 +34,19 @@ def get_port_by_mac(mac):
     results = []
     
     for result in text['ports_fdb']:
-        port_url = base_url + "/api/v0/ports/" + str(result['port_id'])
-        r = requests.get(port_url, headers=headers)
-        text = json.loads(r.text)
-        port = text['port'][0]['ifAlias']
-        port_name = text['port'][0]['ifName']
-        
-        device_url = base_url + "/api/v0/devices/" + str(result['device_id'])
-        r = requests.get(device_url, headers=headers)
-        text = json.loads(r.text)
-        device = text['devices'][0]['hostname']
-
-        results.append({"port": port, "name": port_name, "device": device, "port_id": result['port_id'], "device_id": result['device_id']})
+        if result['port_id'] != 0:
+            port_url = base_url + "/api/v0/ports/" + str(result['port_id'])
+            r = requests.get(port_url, headers=headers)
+            text = json.loads(r.text)
+            port = text['port'][0]['ifAlias']
+            port_name = text['port'][0]['ifName']
+            
+            device_url = base_url + "/api/v0/devices/" + str(result['device_id'])
+            r = requests.get(device_url, headers=headers)
+            text = json.loads(r.text)
+            device = text['devices'][0]['hostname']
+    
+            results.append({"port": port, "name": port_name, "device": device, "port_id": result['port_id'], "device_id": result['device_id']})
     
     return(results)
     
