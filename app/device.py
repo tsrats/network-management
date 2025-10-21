@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, url_for, redirect, jsonify
+from flask import Blueprint, render_template, request, url_for, redirect#, jsonify
 from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site
 from app.decorators import login_required, token_required, supa_auth_required
 from app.awx import api_client, get_awx_device
