@@ -57,8 +57,22 @@ def interface():
     interface = get_interface(interface_id)
     device_id = request.args.get('device_id', default='')
     device = get_device(device_id)
-    return render_template("device/interface.html", device=device[0], interface=interface[0])
+    vlans = get_vlans(device_id)
+    if interface[0]['ifTrunk']:
+        return render_template("device/interface.html", device=device[0], trunk=True,interface=interface[0])
+    else:
+        return render_template("device/interface.html", device=device[0], vlans=vlans[0]['vlans'],interface=interface[0])
 
+@device_page.route("/update-interface", methods=["POST"])
+@login_required
+@token_required
+@supa_auth_required
+def update_interface():
+    # TODO: make vlan actually change
+    device_id = request.args.get('device_id', default='')
+    device = get_device(device_id)
+    return render_template("/device/index.html", device=device[0])
+            
 @device_page.route("/vlans")
 @login_required
 @token_required
