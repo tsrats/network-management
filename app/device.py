@@ -1,5 +1,5 @@
-from flask import Blueprint, render_template, request, url_for, redirect#, jsonify
-from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site
+from flask import Blueprint, session, render_template, request, url_for, redirect#, jsonify
+from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site, delete_device_db
 from app.decorators import login_required, token_required, supa_auth_required
 from app.awx import api_client, get_awx_device
 from app.netbox import netbox_redirect
@@ -117,6 +117,15 @@ def new_device():
     update_device_vlans(device_id, site_name, libre_device_id)
     return redirect(url_for('device.device', device_id=device_id))
     
+@device_page.route("/delete-device", methods=["GET", "POST"])
+@login_required
+@token_required
+@supa_auth_required
+def delete_device():
+    device_id = request.form.get('device')
+    session['response'] = delete_device_db(device_id)
+    return redirect(url_for('admin'))
+    
 @device_page.route("/set-device-site", methods=["GET", "POST"])
 @login_required
 @token_required
@@ -126,7 +135,6 @@ def device_site():
     site_name = request.form.get('site', default='')
     set_device_site(device_id, site_name)
     return redirect(url_for('device.advanced', device_id=device_id))
-
 
 @device_page.route("/advanced", methods=["GET", "POST"])
 @login_required

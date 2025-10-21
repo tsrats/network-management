@@ -1,7 +1,8 @@
 import os
+import json
 from datetime import datetime
 from markupsafe import escape
-from flask import Flask, g, render_template, request, redirect, abort#, jsonify#, session
+from flask import Flask, g, session, render_template, request, redirect, abort, jsonify
 from app.supabase import user_context_processor, get_devices, get_vlans, get_vlan, load_vlans
 from app.decorators import login_required, token_required, supa_auth_required
 from app.librenms import get_port_by_mac, get_port_by_ip, libre_redirect, get_new_devices_by_group
@@ -10,6 +11,10 @@ from app.auth import auth
 from app.account import account
 from app.device import device_page
 
+def to_pretty_json(value):
+    return json.dumps(value, sort_keys=True,
+        indent=4, separators=(',', ': '))
+    
 # ---------------- Configuration ----------------
 app = Flask(__name__, template_folder="../templates", static_folder="../static")
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "")
@@ -17,6 +22,7 @@ app.context_processor(user_context_processor)
 app.register_blueprint(auth)
 app.register_blueprint(account)
 app.register_blueprint(device_page)
+app.jinja_env.filters['tojson_pretty'] = to_pretty_json
 
 @app.context_processor
 def inject_now():
@@ -122,7 +128,7 @@ def interface_on_libre():
     url = libre_redirect()
     return redirect(url + "/device/device=" + device_id + "/tab=port/port=" + port_id + "/")
 
-@app.route("/admin")
+@app.route("/admin", methods=["GET", "POST"])
 @login_required
 @token_required
 @supa_auth_required
@@ -135,8 +141,19 @@ def admin():
         if new_device:
             device_list = get_new_devices_by_group("cisco")
             return render_template("admin.html", devices=device_list)
+        delete_device = request.args.get('delete_device')
+        if delete_device:
+            user = user_context_processor()
+            email = dict(user['user'])['user_metadata']['email']
+            if email == "a.shaheen@northeastern.edu":
+                devices = get_devices()
+                return render_template("admin.html", current_devices=devices)
+            else:
+                abort(400)
+        response_dict = session['response']
+        if response_dict:
+            return render_template("admin.html", response=True, interfaces=json.loads(response_dict[0]), vlans=json.loads(response_dict[1]), deleted_device=json.loads(response_dict[2]))
         return render_template("admin.html")
-        abort(400)
     except NameError:
         return render_template("admin.html")
 

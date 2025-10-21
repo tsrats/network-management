@@ -15,6 +15,7 @@
 <div class="container">
   <ul>
     <li><a href="{{ url_for('admin', new_device=1)}}" onclick="let x = document.getElementById('splash'); x.style.display = 'block';">Add new device</a></li>
+    <li><a href="{{ url_for('admin', delete_device=1)}}">Delete device (Privileged access needed)</a></li>
   </ul>
   <div id="splash" onload="myFunction()" style="display: none; margin:0;">
     <div id="loader"></div>
@@ -33,6 +34,72 @@
       <button type="button" class="btn" onclick="closeForm()">Cancel</button>
     </form>
     </center>
+  </div>
+  {% endif %}
+  {% if current_devices %}
+  <div class="form" id="deleteDevice">
+    <center>
+    <form action="{{ url_for('device.delete_device') }}" onsubmit="let x = document.getElementById('splash'); document.getElementById('deleteDevice').style.display = 'none'; x.style.display = 'block';" class="form-container" method="POST">
+      <label for="device"><b>Device List</b></label>
+      <select name="device" id="device">
+        {% for device in current_devices %}
+        <option value="{{device.id}}">{{device.name}} ({{device.ip}}) - Site: {{device.site}}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn" onload="myFunction()"">Delete</button>
+      <button type="button" class="btn" onclick="closeForm()">Cancel</button>
+    </form>
+    </center>
+  </div>
+  {% endif %}
+  {% if response %}
+  <div class="container">
+    <center>
+    <h3>Device Deleted</h3>
+    </center>
+    <b>Device:</b><pre><code>{% for item in deleted_device %}{{ item|tojson_pretty|safe }}{% endfor %}</code></pre>
+    <br  />
+    <b>VLANs:</b>
+    <div class="table">
+      <table style="width: 100%">
+        <thead>
+          <tr>
+            <th>Device ID</th>
+            <th>VLAN ID</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for item in vlans %}
+          <tr>
+            <td>{{ item.device_id }}</td>
+            <td>{{ item.vlan_id }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <br  />
+    <b>Interfaces:</b>
+    <div class="table">
+      <table style="width: 100%">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>VLAN</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for item in interfaces %}
+          <tr>
+            <td>{{ item.ifName }}</td>
+            <td>{{ item.ifAlias }}</td>
+            <td>{{ item.ifVlan }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
   {% endif %}
 </div>

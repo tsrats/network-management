@@ -1,6 +1,7 @@
 import os
 import base64
 import uuid
+import json
 from flask import g, session
 from werkzeug.local import LocalProxy
 from supabase.client import Client, ClientOptions
@@ -146,6 +147,32 @@ def add_new_device(name, ip, libre_id, netbox_id):
         .execute()
     )
     resp = response.data
+    return(resp)
+    
+def delete_device_db(device_id):
+    supabase.postgrest.auth(token=session['supa_token'])
+    resp = []
+    interfaces = (
+        supabase.table("interfaces")
+        .delete()
+        .eq("device_id", device_id)
+        .execute()
+    )
+    resp.append(json.dumps(interfaces.data))
+    vlans = (
+        supabase.table("device_vlans")
+        .delete()
+        .eq("device_id", device_id)
+        .execute()
+    )
+    resp.append(json.dumps(vlans.data))
+    device = (
+        supabase.table("devices")
+        .delete()
+        .eq("id", device_id)
+        .execute()
+    )
+    resp.append(json.dumps(device.data))
     return(resp)
     
 def set_device_external_ids(id, libre_id, netbox_id):
