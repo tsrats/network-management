@@ -2,8 +2,8 @@ import os
 import json
 from datetime import datetime
 from markupsafe import escape
-from flask import Flask, g, session, render_template, request, redirect, abort, jsonify
-from app.supabase import user_context_processor, get_devices, get_vlans, get_vlan, load_vlans
+from flask import Flask, g, session, render_template, request, redirect, abort#, jsonify
+from app.supabase import user_context_processor, get_devices, get_vlans, get_vlan, load_vlans, get_audit_log
 from app.decorators import login_required, token_required, supa_auth_required
 from app.librenms import get_port_by_mac, get_port_by_ip, libre_redirect, get_new_devices_by_group
 from app.netbox import nb_client, netbox_redirect, get_all_vlans
@@ -14,6 +14,11 @@ from app.device import device_page
 def to_pretty_json(value):
     return json.dumps(value, sort_keys=True,
         indent=4, separators=(',', ': '))
+        
+def to_pretty_date(value):
+    timestamp = datetime.strptime(value, "%Y-%m-%dT%H:%M:%S.%f%z")
+    print(timestamp)
+    return timestamp.strftime("%B %d, %Y - %H:%M:%S")
     
 # ---------------- Configuration ----------------
 app = Flask(__name__, template_folder="../templates", static_folder="../static")
@@ -23,6 +28,7 @@ app.register_blueprint(auth)
 app.register_blueprint(account)
 app.register_blueprint(device_page)
 app.jinja_env.filters['tojson_pretty'] = to_pretty_json
+app.jinja_env.filters['todate_pretty'] = to_pretty_date
 
 @app.context_processor
 def inject_now():
@@ -138,6 +144,14 @@ def admin():
         if lazy:
             return render_template("admin.html")
         new_device = request.args.get('new_device')
+        audit = request.args.get('audit')
+        if audit:
+            id = request.args.get('id')
+            if id:
+                audit = get_audit_log(id)
+                return render_template("audit_log.html", audit=audit[0], id=id)
+            audit = get_audit_log()
+            return render_template("audit_log.html", audit=audit)
         if new_device:
             device_list = get_new_devices_by_group("cisco")
             return render_template("admin.html", devices=device_list)

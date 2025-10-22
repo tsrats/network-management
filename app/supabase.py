@@ -2,6 +2,7 @@ import os
 import base64
 import uuid
 import json
+import inspect
 from flask import g, session
 from werkzeug.local import LocalProxy
 from supabase.client import Client, ClientOptions
@@ -105,6 +106,38 @@ def get_token_by_user():
     except (AuthApiError, AuthRetryableError):
         return "Other error occured"    
 
+def audit_action(action):
+    resp = supabase.auth.get_user()
+    user = resp.user if resp is not None else None
+    function = inspect.stack()[1].function
+    response = (
+        supabase.table("audit_log")
+        .insert({"user_id": user.id, "action": action, "function": function})
+        .execute()
+    )
+    resp = response.data
+    return(resp)
+
+def get_audit_log(id = 0):
+    supabase.postgrest.auth(token=session['supa_token'])
+    if id:
+        response = (
+            supabase.table("audit_log")
+            .select("*, users(*)")
+            .eq("id", id)
+            .order("created_at", desc=True)
+            .execute()
+        )
+    else: 
+        response = (
+            supabase.table("audit_log")
+            .select("*, users(*)")
+            .order("created_at", desc=True)
+            .execute()
+        )
+    resp = response.data
+    return(resp)
+    
 def get_devices():
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
@@ -147,6 +180,7 @@ def add_new_device(name, ip, libre_id, netbox_id):
         .execute()
     )
     resp = response.data
+    audit_action(resp)
     return(resp)
     
 def delete_device_db(device_id):
@@ -173,6 +207,7 @@ def delete_device_db(device_id):
         .execute()
     )
     resp.append(json.dumps(device.data))
+    audit_action(resp)
     return(resp)
     
 def set_device_external_ids(id, libre_id, netbox_id):
@@ -182,6 +217,7 @@ def set_device_external_ids(id, libre_id, netbox_id):
         .upsert({'libre_device_id': libre_id, "netbox_device_id": netbox_id, "id": id})
         .execute()
     )
+    audit_action(response.data)
     return(response)
     
 def get_device_interfaces(id):
@@ -219,7 +255,7 @@ def load_device_interfaces(id, interfaces):
                 .upsert(interface)
                 .execute()
             )
-    
+    audit_action(response.data)
     return(response)
     
 def get_interface(id):
@@ -261,7 +297,7 @@ def load_device_vlans(device_id, device_site, vlans):
                     .upsert({"device_id": device_id, "vlan_id": vlan_id})
                     .execute()
                 )
-    
+    audit_action(response.data)
     return(response)
 
 def get_vlans(device_id = 0, site = 0):
@@ -357,4 +393,5 @@ def set_device_site(id, site):
         .execute()
     )
     resp = response.data
+    audit_action(resp)
     return(resp)

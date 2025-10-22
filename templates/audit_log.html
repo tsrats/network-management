@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+
+{% block title %}Audit Log{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div id="splash" onload="myFunction()" style="display: none; margin:0;">
+    <div id="loader"></div>
+  </div>
+  <center><h3>Audit Log</h3></center>
+  {% if id %}
+  <button class="btn" onclick="history.back();"">Go Back</button>
+  <pre><code>{{ audit.action[0]|tojson_pretty|safe }}</code></pre>
+  {% else %}
+  <div class="clickable-table">
+    <table style="width: 100%">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>User</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for line in audit %}
+        <tr>
+          <td><a href="{{ url_for('admin', audit=1, id=line.id)}}">{{ line.created_at|todate_pretty|safe }}</a></td>
+          <td><a href="{{ url_for('admin', audit=1, id=line.id)}}">{{ line.users['email'] }}</a></td>
+          <td><a href="{{ url_for('admin', audit=1, id=line.id)}}">{{ line.function }}</a></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
