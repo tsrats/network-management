@@ -10,7 +10,7 @@
   <center><h3>Audit Log</h3></center>
   {% if id %}
   <button class="btn" onclick="history.back();"">Go Back</button>
-  <pre><code>{{ audit.action[0]|tojson_pretty|safe }}</code></pre>
+  <pre><code>{{ audit.action|tojson_pretty|safe }}</code></pre>
   {% else %}
   <div class="clickable-table">
     <table style="width: 100%">
