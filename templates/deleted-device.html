@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+
+{% block title %}{{deleted_device.name}} Deleted{% endblock %}
+
+{% block content %}
+<div class="container">
+  <center>
+  <h3>{{deleted_device.name}} Deleted</h3>
+  </center>
+  <b>Device:</b><pre><code>{{ deleted_device|tojson_pretty|safe }}</code></pre>
+  <br  />
+  <b>VLANs:</b>
+  <div class="table">
+    <table style="width: 100%">
+      <thead>
+        <tr>
+          <th>Device ID</th>
+          <th>VLAN ID</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for item in vlans %}
+        <tr>
+          <td>{{ item.device_id }}</td>
+          <td>{{ item.vlan_id }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <br  />
+  <b>Interfaces:</b>
+  <div class="table">
+    <table style="width: 100%">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+          <th>VLAN</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for item in interfaces %}
+        <tr>
+          <td>{{ item.ifName }}</td>
+          <td>{{ item.ifAlias }}</td>
+          <td>{{ item.ifVlan }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

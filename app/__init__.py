@@ -17,7 +17,6 @@ def to_pretty_json(value):
         
 def to_pretty_date(value):
     timestamp = datetime.strptime(value, "%Y-%m-%dT%H:%M:%S.%f%z")
-    print(timestamp)
     return timestamp.strftime("%B %d, %Y - %H:%M:%S")
     
 # ---------------- Configuration ----------------
@@ -166,7 +165,16 @@ def admin():
                 abort(400)
         response_dict = session['response']
         if response_dict:
-            return render_template("admin.html", response=True, interfaces=json.loads(response_dict[0]), vlans=json.loads(response_dict[1]), deleted_device=json.loads(response_dict[2]))
+            interfaces = []
+            vlans = []
+            for item in response_dict:
+                if "ifName" in item:
+                    interfaces.append(item)
+                elif "vlan_id" in item:
+                    vlans.append(item)
+                else:
+                    deleted_device=item
+            return render_template("deleted-device.html", interfaces=interfaces, vlans=vlans, deleted_device=deleted_device)
         return render_template("admin.html")
     except NameError:
         return render_template("admin.html")

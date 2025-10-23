@@ -192,21 +192,24 @@ def delete_device_db(device_id):
         .eq("device_id", device_id)
         .execute()
     )
-    resp.append(json.dumps(interfaces.data))
+    for result in interfaces.data:
+        resp.append(result)
     vlans = (
         supabase.table("device_vlans")
         .delete()
         .eq("device_id", device_id)
         .execute()
     )
-    resp.append(json.dumps(vlans.data))
+    for result in vlans.data:
+        resp.append(result)
     device = (
         supabase.table("devices")
         .delete()
         .eq("id", device_id)
         .execute()
     )
-    resp.append(json.dumps(device.data))
+    for result in device.data:
+        resp.append(result)
     audit_action(resp)
     return(resp)
     
@@ -234,6 +237,7 @@ def get_device_interfaces(id):
     
 def load_device_interfaces(id, interfaces):
     supabase.postgrest.auth(token=session['supa_token'])
+    audit_log = []
     for interface in interfaces:
         interface['device_id'] = id
         result = (
@@ -248,6 +252,7 @@ def load_device_interfaces(id, interfaces):
                 .insert(interface)
                 .execute()
             )
+            audit_log.append(response.data[0])
         else:
             interface['id'] = result.data[0]['id']
             response = (
@@ -255,7 +260,8 @@ def load_device_interfaces(id, interfaces):
                 .upsert(interface)
                 .execute()
             )
-    audit_action(response.data)
+            audit_log.append(response.data[0])
+    audit_action(audit_log)
     return(response)
     
 def get_interface(id):
@@ -271,6 +277,7 @@ def get_interface(id):
     
 def load_device_vlans(device_id, device_site, vlans):
     supabase.postgrest.auth(token=session['supa_token'])
+    audit_log = []
     if device_site != "Default":
         site_list = '("' + device_site + '","Default")'
     else:
@@ -297,7 +304,8 @@ def load_device_vlans(device_id, device_site, vlans):
                     .upsert({"device_id": device_id, "vlan_id": vlan_id})
                     .execute()
                 )
-    audit_action(response.data)
+                audit_log.append(response.data[0])
+    audit_action(audit_log)
     return(response)
 
 def get_vlans(device_id = 0, site = 0):
@@ -341,6 +349,7 @@ def get_vlan(id):
     
 def load_vlans(vlans):
     supabase.postgrest.auth(token=session['supa_token'])
+    audit_log = []
     for vlan in vlans:
         result = (
             supabase.table("vlans")
@@ -354,6 +363,7 @@ def load_vlans(vlans):
                 .insert(vlan)
                 .execute()
             )
+            audit_log.append(response.data[0])
         else:
             vlan['id'] = result.data[0]['id']
             response = (
@@ -361,7 +371,8 @@ def load_vlans(vlans):
                 .upsert(vlan)
                 .execute()
             )
-
+            audit_log.append(response.data[0])
+    audit_action(audit_log)
     return(response)
     
 def get_sites():
