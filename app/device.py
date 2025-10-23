@@ -1,7 +1,7 @@
 from flask import Blueprint, session, render_template, request, url_for, redirect#, jsonify
 from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site, delete_device_db
 from app.decorators import login_required, token_required, supa_auth_required
-from app.awx import api_client, get_awx_device
+from app.awx import awx_redirect, api_client, get_awx_device
 from app.netbox import netbox_redirect
 from app.librenms import update_device_interfaces, update_device_vlans, libre_redirect
 
@@ -83,7 +83,16 @@ def device_vlans():
     device = get_device(device_id)
     # return(vlans[0]['vlans'])
     return render_template("device/vlans.html", device=device[0], vlans=vlans[0]['vlans'])
-    
+
+@device_page.route("/device-on-awx")
+@login_required
+@token_required
+@supa_auth_required
+def device_on_awx():
+    awx_device_id = request.args.get('awx_device_id')
+    url = awx_redirect()
+    return redirect(url + "#/hosts/" + awx_device_id + "/details")
+        
 @device_page.route("/device-on-libre")
 @login_required
 @token_required
@@ -108,9 +117,10 @@ def device_on_netbox():
 @supa_auth_required
 def edit_device_id():
     device_id = request.args.get('device_id')
+    awx_device_id = request.form.get('AWX_edit')
     libre_device_id = request.form.get('Libre_edit')
     netbox_device_id = request.form.get('Netbox_edit')
-    set_device_external_ids(device_id, libre_device_id, netbox_device_id)
+    set_device_external_ids(device_id, awx_device_id, libre_device_id, netbox_device_id)
     return redirect(url_for('device.advanced', device_id=device_id))
     
 @device_page.route("/add-new-device", methods=["GET", "POST"])

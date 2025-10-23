@@ -37,6 +37,10 @@
           <td>{{device.id}}</td>
         </tr>
         <tr>
+          <td><a href="{{ url_for('device.device_on_awx', awx_device_id=device['awx_device_id']) }}" target="_blank">AWX</a></td>
+          <td onclick="openForm()">{{device.awx_device_id}}</td>
+        </tr>
+        <tr>
           <td><a href="{{ url_for('device.device_on_libre', libre_device_id=device['libre_device_id']) }}" target="_blank">LibreNMS</a></td>
           <td onclick="openForm()">{{device.libre_device_id}}</td>
         </tr>
@@ -50,6 +54,8 @@
   <div class="form-popup" id="editID">
     <center>
       <form action="{{ url_for('device.edit_device_id', device_id=device['id']) }}" class="form-container" method="POST">
+          <label for="AWX_edit"><b>Edit AWX ID</b></label>
+          <input type="text" value="{{ device.awx_device_id }}" name="AWX_edit" required>
           <label for="Libre_edit"><b>Edit LibreNMS ID</b></label>
           <input type="text" value="{{ device.libre_device_id }}" name="Libre_edit" required>
           <label for="Netbox_edit"><b>Edit NetBox ID</b></label>

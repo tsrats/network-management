@@ -3,8 +3,18 @@ from flask import session
 from awxkit import config#, utils
 from awxkit.api import ApiV2#, job_templates
 from awxkit.api.resources import resources
+from app.supabase import get_device_awx_id
+
+def awx_redirect():
+    url = os.environ.get("AWX_HOST", "")
+    return (url)
 
 def api_client():
+    """
+    Create an AWX API Client object using the current session token.
+    
+    It will attempt to get the `jwt` from the current session.
+    """
     config.base_url = os.environ.get("AWX_HOST", "")
     
     access_token = session['awx_token']
@@ -27,5 +37,6 @@ def get_awx_groups(api_client):
     return(groups)
 
 def get_awx_device(api_client, id):
-    device = api_client.hosts.get(id=id)
+    awx_device_id = get_device_awx_id(id)
+    device = api_client.hosts.get(id=awx_device_id[0]['awx_device_id'])
     return(device)

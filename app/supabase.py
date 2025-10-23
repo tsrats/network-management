@@ -159,6 +159,17 @@ def get_device(id):
     resp = response.data
     return(resp)
     
+def get_device_awx_id(id):
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("devices")
+        .select("awx_device_id")
+        .match({"id": id})
+        .execute()
+    )
+    resp = response.data
+    return(resp)
+    
 def check_device_by_libre_id(id):
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
@@ -213,11 +224,11 @@ def delete_device_db(device_id):
     audit_action(resp)
     return(resp)
     
-def set_device_external_ids(id, libre_id, netbox_id):
+def set_device_external_ids(id, awx_device_id, libre_id, netbox_id):
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("devices")
-        .upsert({'libre_device_id': libre_id, "netbox_device_id": netbox_id, "id": id})
+        .upsert({"awx_device_id": awx_device_id, "libre_device_id": libre_id, "netbox_device_id": netbox_id, "id": id})
         .execute()
     )
     audit_action(response.data)
