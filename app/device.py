@@ -205,7 +205,7 @@ def advanced():
         jobs = []
         summary_fields =  results['summary_fields']
         for result in summary_fields['recent_jobs']:
-            jobs.append({'id': result['id'], 'name': result['name'], 'status': result['status']})
+            jobs.append({'id': result['id'], 'finished': result['finished'], 'name': result['name'], 'status': result['status']})
         return render_template("device/job_results.html", device=device[0], jobs=jobs)
     else:
         return render_template("device/advanced.html", device=device[0], sites=sites, device_site=device_site[0])
