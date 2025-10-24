@@ -93,9 +93,15 @@
   <div class="container" id="showAWX">
     <center>
       Debugging:
+      {%if device.awx_device_id|int() == 0%}
+      <form action="{{ url_for('device.set_awx_id', device_id=device['id']) }}" method="post">
+        <input type="submit" value="Set AWX ID Automatically">
+      </form>
+      {% else %}
       <form action="{{ url_for('device.advanced', device_id=device['id'], awx_info=True) }}" method="post">
         <input type="submit" value="Show AWX info">
       </form>
+      {% endif %}
     </center>
   </div>
   {% endif %}

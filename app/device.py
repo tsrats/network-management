@@ -1,6 +1,6 @@
 # import json
 from flask import Blueprint, session, render_template, request, url_for, redirect#, jsonify
-from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site, delete_device_db, set_device_awx_id
+from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site, delete_device_db, set_device_awx_id, get_vlans_not_on_device
 from app.decorators import login_required, token_required, supa_auth_required
 from app.awx import awx_redirect, api_client, get_awx_device, get_awx_device_id
 from app.netbox import netbox_redirect
@@ -82,8 +82,21 @@ def device_vlans():
     device_id = request.args.get('device_id', default='')
     vlans = get_vlans(device_id)
     device = get_device(device_id)
-    # return(vlans[0]['vlans'])
-    return render_template("device/vlans.html", device=device[0], vlans=vlans[0]['vlans'])
+    site = get_device_site(device_id)
+    vlans_missing = get_vlans_not_on_device(device_id, site[0]['site'])
+    return render_template("device/vlans.html", device=device[0], vlans=vlans[0]['vlans'], vlans_missing=vlans_missing)
+    
+@device_page.route("/add-vlans")
+@login_required
+@token_required
+@supa_auth_required
+def add_vlans():
+    device_id = request.args.get('device_id', default='')
+    vlans = get_vlans(device_id)
+    device = get_device(device_id)
+    site = get_device_site(device_id)
+    vlans_missing = get_vlans_not_on_device(device_id, site)
+    return render_template("device/vlans.html", device=device[0], vlans=vlans[0]['vlans'], vlans_missing=vlans_missing)
 
 @device_page.route("/device-on-awx")
 @login_required
@@ -171,6 +184,18 @@ def device_site():
     device_id = request.args.get('device_id', default='')
     site_name = request.form.get('site', default='')
     set_device_site(device_id, site_name)
+    return redirect(url_for('device.advanced', device_id=device_id))
+    
+@device_page.route("/set-awx-id", methods=["GET", "POST"])
+@login_required
+@token_required
+@supa_auth_required
+def set_awx_id():
+    device_id = request.args.get('device_id', default='')
+    device = get_device(device_id)
+    api_client_connection = api_client()
+    awx_id = get_awx_device_id(api_client_connection, device[0]['name'])
+    set_device_awx_id(awx_id, device_id)
     return redirect(url_for('device.advanced', device_id=device_id))
 
 @device_page.route("/advanced", methods=["GET", "POST"])

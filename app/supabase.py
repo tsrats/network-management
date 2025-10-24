@@ -1,7 +1,6 @@
 import os
 import base64
 import uuid
-import json
 import inspect
 from flask import g, session
 from werkzeug.local import LocalProxy
@@ -356,7 +355,16 @@ def get_vlans(device_id = 0, site = 0):
     )
     resp = response.data
     return(resp)
-    
+
+def get_vlans_not_on_device(device_id, site):
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.rpc('vlans_not_on_device', { "currid": device_id, "currsite": site})
+        .execute()
+    )
+    resp = response.data
+    return(resp)
+        
 def get_vlan(id):
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
