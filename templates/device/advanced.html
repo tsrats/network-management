@@ -38,7 +38,7 @@
         </tr>
         <tr>
           <td><a href="{{ url_for('device.device_on_awx', awx_device_id=device['awx_device_id']) }}" target="_blank">AWX</a></td>
-          <td onclick="openForm()">{{device.awx_device_id}}</td>
+          <td onclick="openForm()">{%if device.awx_device_id|int() == 0%}Not set!{% else %}{{device.awx_device_id}}{% endif %}</td>
         </tr>
         <tr>
           <td><a href="{{ url_for('device.device_on_libre', libre_device_id=device['libre_device_id']) }}" target="_blank">LibreNMS</a></td>
@@ -82,11 +82,19 @@
       </form>
     </center>
   </div>
+  <div class="container" id="showJobs">
+    <center>
+      Debugging:
+      <form action="{{ url_for('device.advanced', device_id=device['id'], job_results=True) }}" method="post">
+        <input type="submit" value="Show recent jobs for this device">
+      </form>
+    </center>
+  </div>
   <div class="container" id="showAWX">
     <center>
       Debugging:
       <form action="{{ url_for('device.advanced', device_id=device['id'], awx_info=True) }}" method="post">
-        <input type="submit" value="Show AWX Info">
+        <input type="submit" value="Show AWX info">
       </form>
     </center>
   </div>

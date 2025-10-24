@@ -1,7 +1,8 @@
+# import json
 from flask import Blueprint, session, render_template, request, url_for, redirect#, jsonify
-from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site, delete_device_db
+from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site, delete_device_db, set_device_awx_id
 from app.decorators import login_required, token_required, supa_auth_required
-from app.awx import awx_redirect, api_client, get_awx_device
+from app.awx import awx_redirect, api_client, get_awx_device, get_awx_device_id
 from app.netbox import netbox_redirect
 from app.librenms import update_device_interfaces, update_device_vlans, libre_redirect
 
@@ -92,6 +93,15 @@ def device_on_awx():
     awx_device_id = request.args.get('awx_device_id')
     url = awx_redirect()
     return redirect(url + "#/hosts/" + awx_device_id + "/details")
+    
+@device_page.route("/job-on-awx")
+@login_required
+@token_required
+@supa_auth_required
+def job_on_awx():
+    awx_job_id = request.args.get('awx_job_id')
+    url = awx_redirect()
+    return redirect(url + "#/jobs/playbook/" + awx_job_id + "/details")
         
 @device_page.route("/device-on-libre")
 @login_required
@@ -136,6 +146,9 @@ def new_device():
     site_name = device_info.split(',')[4]
     response = add_new_device(device_name, device_ip, libre_device_id, netbox_device_id)
     device_id = response[0]['id']
+    api_client_connection = api_client()
+    awx_id = get_awx_device_id(api_client_connection, device_name)
+    set_device_awx_id(awx_id, device_id)
     set_device_site(device_id, site_name)
     update_device_interfaces(device_id, libre_device_id)
     update_device_vlans(device_id, site_name, libre_device_id)
@@ -176,12 +189,24 @@ def advanced():
         return redirect(url_for('devices'))
     device = get_device(device_id)
     awx_info = bool(request.args.get('awx_info'))
+    job_results = bool(request.args.get('job_results'))
     sites = get_sites()
     device_site = get_device_site(device_id)
     if awx_info == 1:
         client = api_client()
         info = get_awx_device(client, device_id)
         return render_template("device/advanced.html", device=device[0], info=info)
+    elif job_results == 1:
+        client = api_client()
+        results = get_awx_device(client, device_id)
+        if not results:
+            return render_template("device/job_results.html", device=device[0])
+        results = results['results'][0]
+        jobs = []
+        summary_fields =  results['summary_fields']
+        for result in summary_fields['recent_jobs']:
+            jobs.append({'id': result['id'], 'name': result['name'], 'status': result['status']})
+        return render_template("device/job_results.html", device=device[0], jobs=jobs)
     else:
         return render_template("device/advanced.html", device=device[0], sites=sites, device_site=device_site[0])
     #print(groups.results[2].name)

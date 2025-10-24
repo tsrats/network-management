@@ -31,6 +31,13 @@ def get_me(api_client):
     me = api_client.me.get()
     me = me['results'][0]
     return(me)
+    
+def get_awx_device_id(api_client, device_name):
+    host_obj = api_client.hosts.get(name=device_name).results
+    if not host_obj:
+        return(0)   
+    else:
+        return(host_obj[0]['id'])
 
 def get_awx_groups(api_client):
     groups = api_client.groups.get()
@@ -39,4 +46,8 @@ def get_awx_groups(api_client):
 def get_awx_device(api_client, id):
     awx_device_id = get_device_awx_id(id)
     device = api_client.hosts.get(id=awx_device_id[0]['awx_device_id'])
-    return(device)
+    print(device)
+    if device['count'] == 0:
+        return 0
+    else:
+        return(device)

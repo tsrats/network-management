@@ -170,6 +170,16 @@ def get_device_awx_id(id):
     resp = response.data
     return(resp)
     
+def set_device_awx_id(awx_device_id, id):
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("devices")
+        .upsert({"awx_device_id": awx_device_id, "id": id})
+        .execute()
+    )
+    resp = response.data
+    return(resp)
+   
 def check_device_by_libre_id(id):
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
