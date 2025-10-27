@@ -35,12 +35,12 @@
 </div>
 <div class="container">
   <form action="{{ url_for('device.add_vlans', device_id=device['id']) }}" class="form-container" method="POST">
-  <label for="vlans"><b>VLANs Not on Device</b></label>
+  <label for="vlans"><b>VLANs Not on Device (select one or more to add)</b></label>
   <select name="vlans" id="vlans" size="{% if vlans_missing|length > 15%}15{% else %}{{ vlans_missing|length }}{% endif %}" multiple style="height: 100%;">
     {% for vlan in vlans_missing %}
     <option value="{{vlan.id}}">{{ vlan.vlan_id }} ({{ vlan.description }}) - {{ vlan.site}}</option>
     {% endfor %}
   </select>
-  <button class="btn" type="submit">Submit</button>
+  <button class="btn" type="submit">Add Selected to Device</button>
 </div>
 {% endblock %}
