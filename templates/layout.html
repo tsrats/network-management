@@ -9,6 +9,7 @@
       <a href="{{ url_for('port_search') }}">IP/MAC Search</a>
     </div>
     <div class="header-right">
+      <a href="{{ url_for('docs') }}">Docs</a>
       <a href="{{ url_for('admin', lazy_load=True)}}">Admin</a>
       <a href="{{ url_for('account.home') }}">Account</a>
       {% if user %}

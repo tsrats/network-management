@@ -41,6 +41,11 @@ def close_supabase(e=None):
 @app.route("/")
 def index():
     return render_template("index.html")
+    
+@app.route("/docs")
+def docs():
+    url = os.environ.get("DOCS_URL", "")
+    return redirect(url)
 
 @app.route("/denied")
 def denied():
