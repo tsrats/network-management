@@ -364,6 +364,7 @@ def add_vlans_to_device(vlans_to_add):
         .execute()
     )
     resp = response.data
+    audit_action(resp)
     return(resp)  
 
 def get_vlans_not_on_device(device_id, site):
