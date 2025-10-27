@@ -18,6 +18,9 @@ FERNET_KEY = os.getenv("FERNET_KEY", "")
 fernet = Fernet(FERNET_KEY)
 
 def get_supabase() -> Client:
+    """
+    Creates client connection for supabase
+    """
     if "supabase" not in g:
         g.supabase = Client(
             url,
@@ -31,7 +34,10 @@ def get_supabase() -> Client:
 
 supabase: Client = LocalProxy(get_supabase)
 
-def user_context_processor():
+def user_context_processor() -> dict:
+    """
+    Returns the context of the user and app
+    """
     try:
         resp = supabase.auth.get_user()
         user = resp.user if resp is not None else None
@@ -39,7 +45,10 @@ def user_context_processor():
     except (AuthApiError, AuthRetryableError):
         return dict(user=None, app_name=app_name)
         
-def insert_token_for_user(access_token, refresh_token):
+def insert_token_for_user(access_token: str, refresh_token: str) -> None:
+    """
+    Adds AWX tokens for user into DB
+    """
     try:
         resp = supabase.auth.get_user()
         user = resp.user if resp is not None else None
@@ -71,7 +80,10 @@ def insert_token_for_user(access_token, refresh_token):
     except (AuthApiError, AuthRetryableError):
         return "Other error occured"    
 
-def get_token_by_user():
+def get_token_by_user() -> str:
+    """
+    Gets AWX access token for user
+    """
     try:
         resp = supabase.auth.get_user()
         user = resp.user if resp is not None else None
@@ -105,7 +117,11 @@ def get_token_by_user():
     except (AuthApiError, AuthRetryableError):
         return "Other error occured"    
 
-def audit_action(action):
+def audit_action(action: int) -> None:
+    """
+    Adds CRUD action done from referring function
+    to the audit table
+    """
     resp = supabase.auth.get_user()
     user = resp.user if resp is not None else None
     function = inspect.stack()[1].function
@@ -117,7 +133,11 @@ def audit_action(action):
     resp = response.data
     return(resp)
 
-def get_audit_log(id = 0):
+def get_audit_log(id: int = 0) -> dict:
+    """
+    Returns values from the CRUD action for given
+    audit table row
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     if id:
         response = (
@@ -137,7 +157,10 @@ def get_audit_log(id = 0):
     resp = response.data
     return(resp)
     
-def get_devices():
+def get_devices() -> dict:
+    """
+    Returns all rows of devices
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("devices")
@@ -147,7 +170,10 @@ def get_devices():
     resp = response.data
     return(resp)
     
-def get_device(id):
+def get_device(id: int) -> dict:
+    """
+    Returns row for given device id
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("devices")
@@ -158,7 +184,10 @@ def get_device(id):
     resp = response.data
     return(resp)
     
-def get_device_awx_id(id):
+def get_device_awx_id(id: int) -> int:
+    """
+    Returns AWX device ID for given device id
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("devices")
@@ -169,7 +198,10 @@ def get_device_awx_id(id):
     resp = response.data
     return(resp)
     
-def set_device_awx_id(awx_device_id, id):
+def set_device_awx_id(awx_device_id: int, id: int) -> None:
+    """
+    Sets AWX device ID for given device id. Action audited.
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("devices")
@@ -179,7 +211,10 @@ def set_device_awx_id(awx_device_id, id):
     resp = response.data
     return(resp)
    
-def check_device_by_libre_id(id):
+def check_device_by_libre_id(id: int) -> bool:
+    """
+    Returns bool if device with given LibreNMS id exists
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("devices")
@@ -192,7 +227,11 @@ def check_device_by_libre_id(id):
     else:
         return 0
     
-def add_new_device(name, ip, libre_id, netbox_id):
+def add_new_device(name: str, ip: int, libre_id: int, netbox_id: int) -> None:
+    """
+    Adds a new device with required IP, librenms ID and 
+    Netbox ID. Returns device row including device ID. Action audited.
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("devices")
@@ -203,7 +242,11 @@ def add_new_device(name, ip, libre_id, netbox_id):
     audit_action(resp)
     return(resp)
     
-def delete_device_db(device_id):
+def delete_device_db(device_id: int) -> None:
+    """
+    Deletes all records of given device ID from interfaces,
+    device-vlan join  and devices tables. Action audited.
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     resp = []
     interfaces = (
@@ -233,7 +276,11 @@ def delete_device_db(device_id):
     audit_action(resp)
     return(resp)
     
-def set_device_external_ids(id, awx_device_id, libre_id, netbox_id):
+def set_device_external_ids(id: int, awx_device_id: int, libre_id: int, netbox_id: int) -> None:
+    """
+    Sets IDs from AWX, LibreNMS and Netbox for given
+    local device id. Returns dict of row. Action audited.
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("devices")
@@ -243,7 +290,11 @@ def set_device_external_ids(id, awx_device_id, libre_id, netbox_id):
     audit_action(response.data)
     return(response)
     
-def get_device_interfaces(id):
+def get_device_interfaces(id: int) -> dict:
+    """
+    Returns all rows from interfaces table
+    for given device id
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("interfaces")
@@ -255,7 +306,11 @@ def get_device_interfaces(id):
     resp = response.data
     return(resp)
     
-def load_device_interfaces(id, interfaces):
+def load_device_interfaces(id: int, interfaces: dict) -> None:
+    """
+    Takes interfaces dict returned from LibreNMS API and 
+    saves to the interfaces table for given device id. Action audited.
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     audit_log = []
     for interface in interfaces:
@@ -284,7 +339,10 @@ def load_device_interfaces(id, interfaces):
     audit_action(audit_log)
     return(response)
     
-def get_interface(id):
+def get_interface(id: int) -> dict:
+    """
+    Returns interface row given interface id
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("interfaces")
@@ -295,7 +353,11 @@ def get_interface(id):
     resp = response.data
     return(resp)
     
-def load_device_vlans(device_id, device_site, vlans):
+def load_device_vlans(device_id: int, device_site: str, vlans: dict) -> None:
+    """
+    Loads given vlans dict from given device site into device_vlans
+    table for given device id. Action audited.
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     audit_log = []
     if device_site != "Default":
@@ -328,7 +390,11 @@ def load_device_vlans(device_id, device_site, vlans):
     audit_action(audit_log)
     return(response)
 
-def get_vlans(device_id = 0, site = 0):
+def get_vlans(device_id: int = 0, site: str = 0) -> dict:
+    """
+    Returns all rows from vlans table for
+    optional device id or optional site
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     if device_id != 0:
         response = (
@@ -356,7 +422,11 @@ def get_vlans(device_id = 0, site = 0):
     resp = response.data
     return(resp)
     
-def add_vlans_to_device(vlans_to_add):
+def add_vlans_to_device(vlans_to_add: dict) -> None:
+    """
+    Loads given vlans dict (device_id and vlan_id) 
+    into device_vlans table. Action audited.
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("device_vlans")
@@ -367,7 +437,11 @@ def add_vlans_to_device(vlans_to_add):
     audit_action(resp)
     return(resp)  
 
-def get_vlans_not_on_device(device_id, site):
+def get_vlans_not_on_device(device_id: int, site: str) -> dict:
+    """
+    Returns dict of ids for vlans from given site
+    not yet associated to given device id
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.rpc('vlans_not_on_device', { "currid": device_id, "currsite": site})
@@ -376,7 +450,10 @@ def get_vlans_not_on_device(device_id, site):
     resp = response.data
     return(resp)
         
-def get_vlan(id):
+def get_vlan(id: int) -> dict:
+    """
+    Returns vlan dict for given id
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("vlans")
@@ -387,7 +464,11 @@ def get_vlan(id):
     resp = response.data
     return(resp)
     
-def load_vlans(vlans):
+def load_vlans(vlans: dict) -> None:
+    """
+    Load given vlans dict returned by NetboxAPI 
+    into vlans table. Action audited.
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     audit_log = []
     for vlan in vlans:
@@ -415,7 +496,10 @@ def load_vlans(vlans):
     audit_action(audit_log)
     return(response)
     
-def get_sites():
+def get_sites() -> dict:
+    """
+    Returns all rows from sites view
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("sites")
@@ -425,7 +509,11 @@ def get_sites():
     resp = response.data
     return(resp)
     
-def get_device_site(id):
+def get_device_site(id: int) -> str:
+    """
+    Returns site from devices table
+    for given device id
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("devices")
@@ -436,7 +524,10 @@ def get_device_site(id):
     resp = response.data
     return(resp)
     
-def set_device_site(id, site):
+def set_device_site(id: int, site: str) -> None:
+    """
+    Sets the site for given device id. Action audited.
+    """
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("devices")
