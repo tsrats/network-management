@@ -3,7 +3,7 @@ import json
 from datetime import datetime
 from markupsafe import escape
 from flask import Flask, g, session, render_template, request, redirect, abort#, jsonify
-from app.supabase import user_context_processor, get_devices, get_vlans, get_vlan, load_vlans, get_audit_log
+from app.supabase import user_context_processor, get_devices, get_vlans, load_vlans, get_audit_log
 from app.decorators import login_required, token_required, supa_auth_required
 from app.librenms import get_port_by_mac, get_port_by_ip, libre_redirect, get_new_devices_by_group
 from app.netbox import nb_client, netbox_redirect, get_all_vlans
@@ -65,15 +65,6 @@ def vlans():
     else:
         vlans = get_vlans()
     return render_template("vlans.html", vlans=vlans)
-
-@app.route("/vlan")
-@login_required
-@token_required
-@supa_auth_required
-def vlan():
-    vlan_id = request.args.get('vlan', default='')
-    vlan = get_vlan(vlan_id)
-    return render_template("vlan.html", vlan=vlan[0])
     
 @app.route("/load-vlans", methods=["GET", "POST"])
 @login_required

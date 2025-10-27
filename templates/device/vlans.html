@@ -24,8 +24,8 @@
       <tbody>
         {% for vlan in vlans %}
         <tr>
-          <td><a href="{{ url_for('vlan', vlan=vlan['id'], device_id=device['id']) }}">{{ vlan.vlan_id }}</a></td>
-          <td><a href="{{ url_for('vlan', vlan=vlan['id'], device_id=device['id']) }}">{{ vlan.description }}</a></td>
+          <td><a href="{{ url_for('vlan_on_netbox', netbox_id=vlan['netbox_id']) }}" target="_blank">{{ vlan.vlan_id }}</a></td>
+          <td><a href="{{ url_for('vlan_on_netbox', netbox_id=vlan['netbox_id']) }}" target="_blank">{{ vlan.description }}</a></td>
         </tr>
         {% endfor %}
       </tbody>

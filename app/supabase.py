@@ -355,6 +355,16 @@ def get_vlans(device_id = 0, site = 0):
     )
     resp = response.data
     return(resp)
+    
+def add_vlans_to_device(vlans_to_add):
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("device_vlans")
+        .upsert(vlans_to_add)
+        .execute()
+    )
+    resp = response.data
+    return(resp)  
 
 def get_vlans_not_on_device(device_id, site):
     supabase.postgrest.auth(token=session['supa_token'])
@@ -370,7 +380,7 @@ def get_vlan(id):
     response = (
         supabase.table("vlans")
         .select("*")
-        .match({"vlan_id": id})
+        .match({"id": id})
         .execute()
     )
     resp = response.data
