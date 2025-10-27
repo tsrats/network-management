@@ -1,0 +1,24 @@
+site_name: Network Management Docs
+# site_url: network-management-docs
+
+plugins:
+  - mkdocstrings
+  - search
+      # enabled: !ENV [ENABLE_MKDOCSTRINGS, true]
+      # # custom_templates: templates
+      # default_handler: python
+      # handlers:
+        # python:
+        #   options:
+        #     show_source: false
+  
+nav:
+  - Home: index.md
+  - Auth: auth.md
+  - Supabase: supabase.md
+  - AWX: awx.md
+  - LibreNMS: librenms.md
+  - Netbox: netbox.md
+  
+theme:
+  name: "material"
