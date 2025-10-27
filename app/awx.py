@@ -5,11 +5,14 @@ from awxkit.api import ApiV2#, job_templates
 from awxkit.api.resources import resources
 from app.supabase import get_device_awx_id
 
-def awx_redirect():
+def awx_redirect() -> str:
+    """
+    Returns url of AWX from environment vars
+    """
     url = os.environ.get("AWX_HOST", "")
     return (url)
 
-def api_client():
+def api_client() -> ApiV2:
     """
     Create an AWX API Client object using the current session token.
     
@@ -27,23 +30,35 @@ def api_client():
     
     return awx_api_client 
     
-def get_me(api_client):
+def get_me(api_client: ApiV2) -> dict:
+    """
+    Returns dict of current users details from AWX
+    """
     me = api_client.me.get()
     me = me['results'][0]
     return(me)
     
-def get_awx_device_id(api_client, device_name):
+def get_awx_device_id(api_client: ApiV2, device_name: str) -> dict:
+    """
+    Returns dict of given device's details from AWX
+    """
     host_obj = api_client.hosts.get(name=device_name).results
     if not host_obj:
         return(0)   
     else:
         return(host_obj[0]['id'])
 
-def get_awx_groups(api_client):
+def get_awx_groups(api_client: ApiV2) -> dict:
+    """
+    Returns dict of all groups from AWX
+    """
     groups = api_client.groups.get()
     return(groups)
 
-def get_awx_device(api_client, id):
+def get_awx_device(api_client: ApiV2, id: int) -> dict:
+    """
+    Returns dict of given device id's details from AWX
+    """
     awx_device_id = get_device_awx_id(id)
     device = api_client.hosts.get(id=awx_device_id[0]['awx_device_id'])
     print(device)

@@ -1,23 +1,37 @@
 import os
 #import json
+from awxkit.api import Api
 import pynetbox
 
-def nb_client():
+def nb_client() -> Api:
+    """
+    Returns API for communicating with netbox
+    """
     url = os.environ.get("NETBOX_HOST", "")
     token = os.environ.get("NETBOX_TOKEN", "")
     nb = pynetbox.api(url, token=token)
     return nb
     
-def netbox_redirect():
+def netbox_redirect() -> str:
+    """
+    Returns url of netbox from environment vars
+    """
     url = os.environ.get("NETBOX_HOST", "")
     return url
     
-def netbox_get_device(nb, name):
+def netbox_get_device(nb: Api, name: str) -> dict:
+    """
+    Returns dict of device info from netbox
+    for given device name
+    """
     shorten_name = name.split('.')[0]
     device = nb.dcim.devices.get(q=shorten_name)
     return(device)
     
-def get_all_vlans(nb):
+def get_all_vlans(nb: Api) -> dict:
+    """
+    Returns dict of all vlan info from netbox
+    """
     vlans = nb.ipam.vlans.all()
     results = []
     for vlan in vlans:

@@ -4,11 +4,18 @@ import requests
 from app.supabase import load_device_interfaces, load_device_vlans, check_device_by_libre_id
 from app.netbox import nb_client, netbox_get_device
 
-def libre_redirect():
+def libre_redirect() -> str:
+    """
+    Returns url of LibreNMS from environment vars
+    """
     url = os.environ.get("LIBRE_HOST", "")
     return url
     
-def get_new_devices_by_group(group):
+def get_new_devices_by_group(group: str) -> dict:
+    """
+    Returns dict of device info from librenms
+    for given group name
+    """
     base_url = os.environ.get("LIBRE_HOST", "")
     token = os.environ.get("LIBRE_TOKEN", "")
     
@@ -41,7 +48,11 @@ def get_new_devices_by_group(group):
 
     return(devices)
 
-def update_device_interfaces(device_id, libre_device_id):
+def update_device_interfaces(device_id: int, libre_device_id: int) -> None:
+    """
+    Loads dict of interfaces from LibreNMS API for given libre device id
+    into interfaces table for given device id. Action audited.
+    """
     base_url = os.environ.get("LIBRE_HOST", "")
     token = os.environ.get("LIBRE_TOKEN", "")
     
@@ -54,7 +65,11 @@ def update_device_interfaces(device_id, libre_device_id):
         
     load_device_interfaces(device_id, text['ports'])
     
-def update_device_vlans(device_id, device_site, libre_device_id):
+def update_device_vlans(device_id: int, device_site: str, libre_device_id: int) -> None:
+    """
+    Loads dict of vlans from LibreNMS API for given libre device id
+    into interfaces table for given device id at site. Action audited.
+    """
     base_url = os.environ.get("LIBRE_HOST", "")
     token = os.environ.get("LIBRE_TOKEN", "")
     
@@ -67,7 +82,11 @@ def update_device_vlans(device_id, device_site, libre_device_id):
         
     load_device_vlans(device_id, device_site, text['vlans'])
         
-def get_port_by_mac(mac):
+def get_port_by_mac(mac: str) -> dict:
+    """
+    Returns dict of interfaces from LibreNMS API for where given mac
+    address might be located on the network
+    """
     base_url = os.environ.get("LIBRE_HOST", "")
     token = os.environ.get("LIBRE_TOKEN", "")
     
@@ -97,7 +116,11 @@ def get_port_by_mac(mac):
     
     return(results)
     
-def get_port_by_ip(ip):
+def get_port_by_ip(ip: str) -> dict:
+    """
+    Returns dict of interfaces from LibreNMS API for where given IP
+    address might be located on the network. Includes IPs MAC in dict.
+    """
     base_url = os.environ.get("LIBRE_HOST", "")
     token = os.environ.get("LIBRE_TOKEN", "")
     
