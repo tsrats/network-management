@@ -9,6 +9,9 @@ supabase_key = os.environ.get("SUPABASE_KEY", "")
 
 @auth.route("/signin/keycloak")
 def signin():
+    """
+    URL to intiate signin flow via supabase
+    """
     redir_url = os.environ.get("REDIR_URL", f"{request.host_url}auth/callback")
     res = supabase.auth.sign_in_with_oauth(
         {
@@ -23,6 +26,9 @@ def signin():
 
 @auth.route("/callback")
 def callback():
+    """
+    Redirect URL configured in keycloak to complete flow
+    """
     code = request.args.get("code")
     next = request.args.get("next", "/devices")
     
@@ -43,10 +49,16 @@ def callback():
     
 @auth.route("/signout", methods=["POST"])
 def signout():
+    """
+    URL to intiate signout flow via keycloak
+    """
     try:
         supabase.auth.sign_out()
     except AuthApiError:
         None
-    #return redirect(url_for("auth.signin"))
-    url = f"https://oauth-staging.khoury.northeastern.edu/realms/staging/protocol/openid-connect/logout?client_id=supabase&post_logout_redirect_uri={request.host_url}"
+    keycloak_url = os.environ.get("KC_URL", "")
+    keycloak_url = keycloak_url.removesuffix('/auth') # remove auth from url if its present
+    realm_name = os.environ.get("KC_REALM", "")
+    client_id = os.environ.get("SUPABASE_KC_CLIENT_ID", "")
+    url = keycloak_url + '/realms/' + realm_name + '/protocol/openid-connect/logout?client_id=' + client_id + '&post_logout_redirect_uri=' + request.host_url
     return redirect(url)
