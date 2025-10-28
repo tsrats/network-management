@@ -2,7 +2,7 @@ import os
 import base64
 import uuid
 import inspect
-from flask import g, session
+from flask import g, session, redirect, url_for
 from werkzeug.local import LocalProxy
 from supabase.client import Client, ClientOptions
 from app.flask_storage import FlaskSessionStorage
@@ -47,7 +47,8 @@ def user_context_processor() -> dict:
         supabase.auth._remove_session()
         supabase.auth._notify_all_subscribers('SIGNED_OUT', None)
         session.clear()
-        return dict(user=None, app_name=app_name)
+        return redirect(url_for('index'))
+        # return dict(user=None, app_name=app_name)
         
 def insert_token_for_user(access_token: str, refresh_token: str) -> None:
     """
