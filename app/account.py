@@ -24,6 +24,9 @@ redirect_uri = os.environ.get("AWX_REDIRECT_URI", "")
 @account.route("/")
 @login_required
 def home():
+    """
+    Base URL for account page.
+    """
     token = get_token_by_user()
     claims = supabase.auth.get_claims()
     user_info = keycloak_admin.get_user(claims['claims']['user_metadata']['sub'])
@@ -42,11 +45,13 @@ def home():
 @account.route("/create_token")
 @login_required
 def create_awx_token():
-    """Step 1: User Authorization.
-    
-    Redirect the user/resource owner to the OAuth provider (i.e. Github)
-    using an URL with a few key OAuth parameters.
     """
+    Route to send user to AWX token creation flow
+    """
+    # Step 1: User Authorization.
+    # 
+    # Redirect the user/resource owner to the OAuth provider (i.e. Github)
+    # using an URL with a few key OAuth parameters.
     awx = OAuth2Session(client_id, redirect_uri=redirect_uri)
     authorization_url, state = awx.authorization_url(authorization_base_url)
     
@@ -58,12 +63,14 @@ def create_awx_token():
     
 @account.route("/callback", methods=["GET"])
 def awx_callback():
-    """ Step 3: Retrieving an access token.
-    
-    The user has been redirected back from the provider to your registered
-    callback URL. With this redirection comes an authorization code included
-    in the redirect URL. We will use that to obtain an access token.
     """
+    Route for call back from AWX in oauth flow
+    """
+    # Step 3: Retrieving an access token.
+    # 
+    # The user has been redirected back from the provider to your registered
+    # callback URL. With this redirection comes an authorization code included
+    # in the redirect URL. We will use that to obtain an access token.
     path = request.full_path # gather the code and state from the response
     response_url = base_url + path # make a url based on the app actual url and not what its running on
     awx = OAuth2Session(client_id, redirect_uri=redirect_uri, state=session['oauth_state'])
