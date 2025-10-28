@@ -44,6 +44,8 @@ def user_context_processor() -> dict:
         user = resp.user if resp is not None else None
         return dict(user=user, app_name=app_name)
     except (AuthApiError, AuthRetryableError):
+        supabase.auth._remove_session()
+        supabase.auth._notify_all_subscribers('SIGNED_OUT', None)
         session.clear()
         return dict(user=None, app_name=app_name)
         
