@@ -14,6 +14,9 @@ device_page.context_processor(user_context_processor)
 @token_required
 @supa_auth_required
 def device():
+    """
+    Root page for given device.
+    """
     device_id = request.args.get('device_id', default='')
     device = get_device(device_id)
     return render_template("device/index.html", device=device[0])
@@ -23,6 +26,9 @@ def device():
 @token_required
 @supa_auth_required
 def interfaces():
+    """
+    List all interfaces for this device from the DB.
+    """
     device_id = request.args.get('device_id', default='')
     device = get_device(device_id)
     interfaces = get_device_interfaces(device_id)
@@ -33,6 +39,10 @@ def interfaces():
 @token_required
 @supa_auth_required
 def run_load_interfaces():
+    """
+    Load all interfaces with information currently found
+    on the device from LibreNMS.
+    """
     libre_device_id = request.args.get('libre_device_id')
     device_id = request.args.get('device_id', default='')
     update_device_interfaces(device_id, libre_device_id)
@@ -43,6 +53,9 @@ def run_load_interfaces():
 @token_required
 @supa_auth_required
 def run_load_vlans():
+    """
+    Load all VLANs currently on the device from LibreNMS.
+    """
     libre_device_id = request.args.get('libre_device_id')
     device_id = request.args.get('device_id', default='')
     device_site = get_device_site(device_id)
@@ -54,6 +67,9 @@ def run_load_vlans():
 @token_required
 @supa_auth_required
 def interface():
+    """
+    Return information for given interface on given device.
+    """
     interface_id = request.args.get('id', default='')
     interface = get_interface(interface_id)
     device_id = request.args.get('device_id', default='')
@@ -69,6 +85,9 @@ def interface():
 @token_required
 @supa_auth_required
 def update_interface():
+    """
+    Make changes to the interface.
+    """
     # TODO: make vlan actually change
     device_id = request.args.get('device_id', default='')
     device = get_device(device_id)
@@ -79,6 +98,10 @@ def update_interface():
 @token_required
 @supa_auth_required
 def device_vlans():
+    """
+    Return all vlans from DB associated to this device. Also provide list
+    of VLANs from device's site which are not yet associated to device.
+    """
     device_id = request.args.get('device_id', default='')
     vlans = get_vlans(device_id)
     device = get_device(device_id)
@@ -91,6 +114,9 @@ def device_vlans():
 @token_required
 @supa_auth_required
 def add_vlans():
+    """
+    Associate list of submitted IDs on the DB for given device.
+    """
     device_id = request.args.get('device_id', default='')
     new_vlans = request.form.getlist('vlans')
     vlans_to_add = []
@@ -104,6 +130,9 @@ def add_vlans():
 @token_required
 @supa_auth_required
 def device_on_awx():
+    """
+    Redirect to the device's page on AWX.
+    """
     awx_device_id = request.args.get('awx_device_id')
     url = awx_redirect()
     return redirect(url + "#/hosts/" + awx_device_id + "/details")
@@ -113,6 +142,9 @@ def device_on_awx():
 @token_required
 @supa_auth_required
 def job_on_awx():
+    """
+    Redirect to the job's page on AWX.
+    """
     awx_job_id = request.args.get('awx_job_id')
     url = awx_redirect()
     return redirect(url + "#/jobs/playbook/" + awx_job_id + "/details")
@@ -122,6 +154,9 @@ def job_on_awx():
 @token_required
 @supa_auth_required
 def device_on_libre():
+    """
+    Redirect to the device's page on LibreNMS.
+    """
     libre_device_id = request.args.get('libre_device_id')
     url = libre_redirect()
     return redirect(url + "/device/device=" + libre_device_id + "/")
@@ -131,6 +166,9 @@ def device_on_libre():
 @token_required
 @supa_auth_required
 def device_on_netbox():
+    """
+    Redirect to the device's page on Netbox.
+    """
     netbox_device_id = request.args.get('netbox_device_id')
     url = netbox_redirect()
     return redirect(url + "/dcim/devices/" + netbox_device_id + "/")
@@ -140,6 +178,10 @@ def device_on_netbox():
 @token_required
 @supa_auth_required
 def edit_device_id():
+    """
+    Updates all provided IDs in the DB to reflect the value given
+    from other systems.
+    """
     device_id = request.args.get('device_id')
     awx_device_id = request.form.get('AWX_edit')
     libre_device_id = request.form.get('Libre_edit')
@@ -152,6 +194,9 @@ def edit_device_id():
 @token_required
 @supa_auth_required
 def new_device():
+    """
+    Route to add all the required parts of a device to the DB.
+    """
     device_info = request.form.get('device')
     device_name = device_info.split(',')[0]
     libre_device_id = device_info.split(',')[1]

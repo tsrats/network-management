@@ -1,24 +1,41 @@
 site_name: Network Management Docs
-# site_url: network-management-docs
 
 plugins:
   - mkdocstrings
   - search
-      # enabled: !ENV [ENABLE_MKDOCSTRINGS, true]
-      # # custom_templates: templates
-      # default_handler: python
-      # handlers:
-        # python:
-        #   options:
-        #     show_source: false
   
 nav:
   - Home: index.md
-  - Auth: auth.md
-  - Supabase: supabase.md
-  - AWX: awx.md
-  - LibreNMS: librenms.md
-  - Netbox: netbox.md
+  - Routes:
+    - App: app.md
+    - Account: account.md
+    - Auth: auth.md
+    - Device: device.md
+  - Libraries:
+    - AWX: awx.md
+    - LibreNMS: librenms.md
+    - Netbox: netbox.md
+    - Supabase: supabase.md
+  - All:
+    - All: entire.md
   
 theme:
-  name: "material"
+  name: material
+  features:
+  - navigation.tabs
+  - navigation.sections
+  - navigation.expand
+  - navigation.top
+  palette:
+  - scheme: default
+    primary: blue
+    accent: amber
+    toggle:
+      icon: material/weather-night
+      name: switch to dark mode
+  - scheme: slate
+    primary: blue
+    accent: amber
+    toggle:
+      icon: material/weather-sunny
+      name: switch to light mode
