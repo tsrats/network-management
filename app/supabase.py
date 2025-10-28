@@ -36,13 +36,15 @@ supabase: Client = LocalProxy(get_supabase)
 
 def user_context_processor() -> dict:
     """
-    Returns the context of the user and app
+    Returns the context of the user and app. Clears session data
+    if error is returned from supabase.
     """
     try:
         resp = supabase.auth.get_user()
         user = resp.user if resp is not None else None
         return dict(user=user, app_name=app_name)
     except (AuthApiError, AuthRetryableError):
+        session.clear()
         return dict(user=None, app_name=app_name)
         
 def insert_token_for_user(access_token: str, refresh_token: str) -> None:
