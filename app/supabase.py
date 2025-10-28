@@ -40,15 +40,18 @@ def user_context_processor() -> dict:
     if error is returned from supabase.
     """
     try:
-        resp = supabase.auth.get_user()
-        user = resp.user if resp is not None else None
-        return dict(user=user, app_name=app_name)
+        valid = supabase.auth._get_valid_session
+        if valid:
+            resp = supabase.auth.get_user()
+            user = resp.user if resp is not None else None
+            return dict(user=user, app_name=app_name)
+        else:
+            supabase.auth._remove_session()
+            supabase.auth._notify_all_subscribers('SIGNED_OUT', None)
+            session.clear()
+            return redirect(url_for('index'))
     except (AuthApiError, AuthRetryableError):
-        supabase.auth._remove_session()
-        supabase.auth._notify_all_subscribers('SIGNED_OUT', None)
-        session.clear()
-        return redirect(url_for('index'))
-        # return dict(user=None, app_name=app_name)
+        return dict(user=None, app_name=app_name)
         
 def insert_token_for_user(access_token: str, refresh_token: str) -> None:
     """
