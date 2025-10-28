@@ -2,7 +2,7 @@ import os
 import base64
 import uuid
 import inspect
-from flask import g, session, redirect, url_for
+from flask import g, session
 from werkzeug.local import LocalProxy
 from supabase.client import Client, ClientOptions
 from app.flask_storage import FlaskSessionStorage
@@ -40,16 +40,9 @@ def user_context_processor() -> dict:
     if error is returned from supabase.
     """
     try:
-        # valid = supabase.auth._get_valid_session(session)
-        # if valid:
             resp = supabase.auth.get_user()
             user = resp.user if resp is not None else None
             return dict(user=user, app_name=app_name)
-        # else:
-        #     supabase.auth._remove_session()
-        #     supabase.auth._notify_all_subscribers('SIGNED_OUT', None)
-        #     session.clear()
-        #     return redirect(url_for('index'))
     except (AuthApiError, AuthRetryableError):
         return dict(user=None, app_name=app_name)
         

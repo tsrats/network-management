@@ -7,7 +7,7 @@ from app.supabase import user_context_processor, get_devices, get_vlans, load_vl
 from app.decorators import login_required, token_required, supa_auth_required
 from app.librenms import get_port_by_mac, get_port_by_ip, libre_redirect, get_new_devices_by_group
 from app.netbox import nb_client, netbox_redirect, get_all_vlans
-from app.auth import auth
+from app.auth import auth, validate_user
 from app.account import account
 from app.device import device_page
 
@@ -42,15 +42,24 @@ def close_supabase(e=None):
 # ---------------- Routes ----------------
 @app.route("/")
 def index():
+    """
+    Base URL, simple index to other routes.
+    """
     return render_template("index.html")
 
 @app.route("/denied")
 def denied():
+    """
+    Page displayed when SSO fails (i.e. not in proper group)
+    """
     return render_template("unauthorized.html")
         
 @app.route("/docs")
 @login_required
 def docs():
+    """
+    Link to these docs.
+    """
     url = os.environ.get("DOCS_URL", "")
     return redirect(url)
 
@@ -59,6 +68,9 @@ def docs():
 @token_required
 @supa_auth_required
 def devices():
+    """
+    Top level page to show all devices in database.
+    """
     devices = get_devices()
     return render_template("devices.html", devices=devices)   
 
@@ -67,6 +79,10 @@ def devices():
 @token_required
 @supa_auth_required
 def vlans():
+    """
+    Top level page to show all VLANs in database. Allows syncing
+    VLANs with Netbox.
+    """
     site = request.args.get('site', default='')
     if site:
         vlans = get_vlans(site=site)
@@ -79,6 +95,9 @@ def vlans():
 @token_required
 @supa_auth_required
 def run_load_vlans():
+    """
+    Syncs VLANs with Netbox.
+    """
     nb = nb_client()
     vlans = get_all_vlans(nb)
     load_vlans(vlans)
@@ -89,6 +108,9 @@ def run_load_vlans():
 @token_required
 @supa_auth_required
 def vlan_on_netbox():
+    """
+    Redirects to VLAN page on Netbox.
+    """
     netbox_id = request.args.get('netbox_id')
     url = netbox_redirect()
     return redirect(url + "/ipam/vlans/" + netbox_id)
@@ -98,6 +120,10 @@ def vlan_on_netbox():
 @token_required
 @supa_auth_required
 def port_search():
+    """
+    Allows for searching LibreNMS FDB for location
+    of devices on the network by IP or MAC.
+    """
     try:
         if request.form.get('IP'):
             IP = request.form.get('IP')
@@ -127,6 +153,9 @@ def port_search():
 @token_required
 @supa_auth_required
 def interface_on_libre():
+    """
+    Redirects to Device page on LibreNMS in FDB.
+    """
     device_id = request.args.get('device_id')
     port_id = request.args.get('port_id')
     url = libre_redirect()
@@ -137,6 +166,9 @@ def interface_on_libre():
 @token_required
 @supa_auth_required
 def admin():
+    """
+    Catchall page for advanced features of the entire app.
+    """
     try:
         lazy = request.args.get('lazy_load')
         if lazy:
@@ -155,13 +187,12 @@ def admin():
             return render_template("admin.html", devices=device_list)
         delete_device = request.args.get('delete_device')
         if delete_device:
-            user = user_context_processor()
-            email = dict(user['user'])['user_metadata']['email']
-            if email == "a.shaheen@northeastern.edu":
+            allowed = validate_user("/nm-admin")
+            if allowed:
                 devices = get_devices()
                 return render_template("admin.html", current_devices=devices)
             else:
-                abort(400)
+                return render_template("403.html")
         response_dict = session['response']
         if response_dict:
             interfaces = []

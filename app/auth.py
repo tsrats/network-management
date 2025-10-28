@@ -7,6 +7,19 @@ from app.keycloak import keycloak_admin
 auth = Blueprint("auth", __name__, url_prefix="/auth")
 supabase_key = os.environ.get("SUPABASE_KEY", "")
 
+def validate_user(search_group: str) -> bool:
+    """
+    Searchs Keycloak to see if current user is in requested
+    group. Returns Boolean of search result.
+    """
+    claims = supabase.auth.get_claims()
+    groups = keycloak_admin.get_user_groups(claims['claims']['user_metadata']['sub'])
+    if groups:
+        if any(group["path"] == search_group for group in groups):
+            return 1
+        else:
+            return 0
+
 @auth.route("/signin/keycloak")
 def signin():
     """
@@ -34,19 +47,14 @@ def callback():
     
     if code:
         res = supabase.auth.exchange_code_for_session({"auth_code": code})
-        
-    claims = supabase.auth.get_claims()
-    groups = keycloak_admin.get_user_groups(claims['claims']['user_metadata']['sub'])
-    if groups:
-        if any(group["path"] == "/systems" for group in groups):
-            return redirect(next)
-        else:
-            supabase.auth.sign_out()
-            return redirect(url_for("denied"))
+    
+    allowed = validate_user("/systems")
+    if allowed:
+        return redirect(next)
     else:
         supabase.auth.sign_out()
         return redirect(url_for("denied"))
-    
+
 @auth.route("/signout", methods=["POST"])
 def signout():
     """

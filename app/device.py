@@ -173,6 +173,10 @@ def new_device():
 @token_required
 @supa_auth_required
 def delete_device():
+    """
+    Privleged route for cleaning up devices from the
+    DB for troubleshooting/development/etc
+    """
     device_id = request.form.get('device')
     session['response'] = delete_device_db(device_id)
     return redirect(url_for('admin'))
@@ -182,6 +186,10 @@ def delete_device():
 @token_required
 @supa_auth_required
 def device_site():
+    """
+    Sets the device's site name for use when assigning
+    VLANs to the device.
+    """
     device_id = request.args.get('device_id', default='')
     site_name = request.form.get('site', default='')
     set_device_site(device_id, site_name)
@@ -192,6 +200,10 @@ def device_site():
 @token_required
 @supa_auth_required
 def set_awx_id():
+    """
+    Requests the AWX ID based on the device name from AWX API
+    and sets it into the DB for the device.
+    """
     device_id = request.args.get('device_id', default='')
     device = get_device(device_id)
     api_client_connection = api_client()
@@ -204,6 +216,9 @@ def set_awx_id():
 @token_required
 @supa_auth_required
 def advanced():
+    """
+    Catchall page for advanced options for the device.
+    """
     try:
         if request.form.get('device_id'):
             device_id = request.form.get('device_id', default='')
