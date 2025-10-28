@@ -22,6 +22,8 @@ def to_pretty_date(value):
 # ---------------- Configuration ----------------
 app = Flask(__name__, template_folder="../templates", static_folder="../static")
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "")
+session_permanent = os.environ.get("SESSION_PERMANENT", False)
+app.config["SESSION_PERMANENT"] = session_permanent
 app.context_processor(user_context_processor)
 app.register_blueprint(auth)
 app.register_blueprint(account)
