@@ -14,9 +14,10 @@
 </script>
 <div class="container">
   <ul>
-    <li><a href="{{ url_for('admin', new_device=1)}}" onclick="let x = document.getElementById('splash'); x.style.display = 'block';">Add new device</a></li>
-    <li><a href="{{ url_for('admin', delete_device=1)}}">Delete device (Privileged access needed)</a></li>
-    <li><a href="{{ url_for('admin', audit=1)}}">Audit log</a></li>
+    <li><a href="{{ url_for('admin', new_device=1) }}" onclick="let x = document.getElementById('splash'); x.style.display = 'block';">Add new device</a></li>
+    <li><a href="{{ url_for('admin', delete_device=1) }}">Delete device (Privileged access needed)</a></li>
+    <li><a href="{{ url_for('admin', audit=1) }}">Audit log</a></li>
+    <li><a href="{{ url_for('templates') }}">Show all AWX Templates</a></li>
   </ul>
   <div id="splash" onload="myFunction()" style="display: none; margin:0;">
     <div id="loader"></div>

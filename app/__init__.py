@@ -2,7 +2,7 @@ import os
 import json
 from datetime import datetime
 from markupsafe import escape
-from flask import Flask, g, session, render_template, request, redirect, abort#, jsonify
+from flask import Flask, g, session, render_template, request, redirect#, jsonify
 from app.supabase import user_context_processor, get_devices, get_vlans, load_vlans, get_audit_log
 from app.decorators import login_required, token_required, supa_auth_required
 from app.librenms import get_port_by_mac, get_port_by_ip, libre_redirect, get_new_devices_by_group
@@ -10,6 +10,7 @@ from app.netbox import nb_client, netbox_redirect, get_all_vlans
 from app.auth import auth, validate_user
 from app.account import account
 from app.device import device_page
+from app.awx import awx_redirect, api_client, get_awx_templates
 
 def to_pretty_json(value):
     return json.dumps(value, sort_keys=True,
@@ -160,6 +161,23 @@ def interface_on_libre():
     port_id = request.args.get('port_id')
     url = libre_redirect()
     return redirect(url + "/device/device=" + device_id + "/tab=port/port=" + port_id + "/")
+    
+@app.route("/templates")
+@login_required
+@token_required
+@supa_auth_required
+def templates():
+    """
+    Displays all AWX templates for project defined in ENV
+    """
+    template_id = request.args.get('template_id')
+    if template_id:
+        url = awx_redirect()
+        return redirect(url + '#/templates/job_template/' + str(template_id) + '/details')
+    api_client_connection = api_client()
+    templates = get_awx_templates(api_client_connection)
+    return(render_template("templates.html", templates=templates))
+
 
 @app.route("/admin", methods=["GET", "POST"])
 @login_required

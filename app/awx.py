@@ -38,6 +38,22 @@ def get_me(api_client: ApiV2) -> dict:
     me = me['results'][0]
     return(me)
     
+def get_project(api_client: ApiV2) -> int:
+    """
+    Returns ID of project from ENV
+    """
+    project_name = os.environ.get("AWX_PROJECT_NAME", "")
+    project_id = api_client.projects.get(name=project_name)['results'][0]['id']
+    return(project_id)
+
+def get_awx_templates(api_client: ApiV2) -> dict:
+    """
+    Returns dict of all templates in project from ENV
+    """
+    project_id = get_project(api_client)
+    templates = api_client.job_templates.get(project=project_id)
+    return(templates['results'])
+
 def get_awx_device_id(api_client: ApiV2, device_name: str) -> dict:
     """
     Returns dict of given device's details from AWX

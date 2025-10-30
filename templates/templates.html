@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+
+{% block title %}AWX Templates{% endblock %}
+
+{% block content %}
+<div class="container">
+  <center><h3>AWX Templates</h3></center>
+  <div class="clickable-table">
+    <table style="width: 100%">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Execution Environment</th>
+          <th>Last Job Status</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for template in templates %}
+        <tr>
+          <td><a href="{{ url_for('templates', template_id=template.id) }}" target="_blank">{{ template.name }}</a></td>
+          {% if template.summary_fields['execution_environment'] %}
+          <td><a href="{{ url_for('templates', template_id=template.id) }}" target="_blank">{{ template.summary_fields['execution_environment']['name'] }}</a></td>
+          {% else %}
+          <td><a href="{{ url_for('templates', template_id=template.id) }}" target="_blank">Default</a></td>
+          {% endif %}
+          {% if template.summary_fields['last_job'] %}
+          <td><a href="{{ url_for('templates', template_id=template.id) }}" target="_blank">{{ template.summary_fields['last_job']['status'] }}</a></td>
+          {% else %}
+          <td><a href="{{ url_for('templates', template_id=template.id) }}" target="_blank">not yet ran</a></td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+    </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
