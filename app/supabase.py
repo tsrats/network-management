@@ -354,6 +354,20 @@ def get_interface(id: int) -> dict:
     resp = response.data
     return(resp)
     
+def update_interface_db(update: dict) -> None:
+    """
+    Updates interface in the DB with the given description, vlan id and admin status dict.
+    """
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("interfaces")
+        .upsert(update)
+        .execute()
+    )
+    resp = response.data
+    audit_action(resp)
+    return(resp)
+    
 def load_device_vlans(device_id: int, device_site: str, vlans: dict) -> None:
     """
     Loads given vlans dict from given device site into device_vlans

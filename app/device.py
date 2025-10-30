@@ -1,6 +1,6 @@
 # import json
 from flask import Blueprint, session, render_template, request, url_for, redirect#, jsonify
-from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site, delete_device_db, set_device_awx_id, get_vlans_not_on_device, add_vlans_to_device
+from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, update_interface_db, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site, delete_device_db, set_device_awx_id, get_vlan, get_vlans_not_on_device, add_vlans_to_device
 from app.decorators import login_required, token_required, supa_auth_required
 from app.awx import awx_redirect, api_client, get_awx_device, get_awx_device_id
 from app.netbox import netbox_redirect
@@ -88,10 +88,16 @@ def update_interface():
     """
     Make changes to the interface.
     """
-    # TODO: make vlan actually change
     device_id = request.args.get('device_id', default='')
-    device = get_device(device_id)
-    return render_template("/device/index.html", device=device[0])
+    interface_id = request.args.get('interface_id', default='')
+    description = request.form.get('description', default='')
+    vlan = request.form.get('vlan', default='')
+    enabled = request.form.get('enabled', default='')
+    vlan_dict = get_vlan(vlan)
+    vlan_id = vlan_dict[0]['vlan_id']
+    update = {"id": interface_id, "device_id": device_id, "ifAlias": description, "ifVlan": vlan_id, "ifAdminStatus": enabled}
+    update_interface_db(update)
+    return redirect(url_for("device.interface", id=interface_id, device_id=device_id))
             
 @device_page.route("/vlans")
 @login_required

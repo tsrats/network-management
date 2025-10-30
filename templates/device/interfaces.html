@@ -21,6 +21,7 @@
           <th>Description</th>
           <th>VLAN(s)</th>
           <th>Trunk</th>
+          <th>Enabled</th>
         </tr>
       </thead>
       <tbody>
@@ -30,6 +31,7 @@
           <td><a href="{{ url_for('device.interface', id=interface['id'], device_id=interface['device_id']) }}">{{ interface.ifAlias }}</a></td>
           <td><a href="{{ url_for('device.interface', id=interface['id'], device_id=interface['device_id']) }}">{{ interface.ifVlan }}</a></td>
           <td><a href="{{ url_for('device.interface', id=interface['id'], device_id=interface['device_id']) }}">{{ interface.ifTrunk }}</a></td>
+          <td><a href="{{ url_for('device.interface', id=interface['id'], device_id=interface['device_id']) }}">{{ interface.ifAdminStatus }}</a></td>
         </tr>
         {% endfor %}
       </tbody>

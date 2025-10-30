@@ -5,26 +5,37 @@
 {% block content %}
 <div class="container">
   <div class="form" id="updateInt">
-    <form action="{{ url_for('device.update_interface', device_id=device['id']) }}" class="form-container" method="POST">
-    <label for="device"><b>Interface</b></label>
-    <input type="text" value="{{ interface.ifName }}" disabled>
-    <label for="device"><b>Description</b></label>
-    <input type="text" value="{{ interface.ifAlias }}">
-    {% if trunk %}
-    <b><i>Trunk support coming later</i></b>
-    {% else %}
-    <label for="vlan"><b>VLAN</b></label>
-    <select name="vlan" id="vlan" size="{{ vlans|length }}" style="height: 100%;">
-      {% for vlan in vlans %}
-      {% if vlan.vlan_id|int() == interface.ifVlan|int() %}
-      <option value="{{vlan.id}}" selected="selected">{{ vlan.vlan_id }} ({{ vlan.description }})</option>
+    <form action="{{ url_for('device.update_interface', device_id=device['id'], interface_id=interface['id']) }}" class="form-container" method="POST">
+      <label for="interface"><b>Interface</b></label>
+      <input name="interface" type="text" value="{{ interface.ifName }}" disabled>
+      <label for="description"><b>Description</b></label>
+      <input name="description" type="text" value="{{ interface.ifAlias }}">
+      {% if trunk %}
+      <b><i>Trunk support coming later</i></b>
       {% else %}
-      <option value="{{vlan.id}}">{{ vlan.vlan_id }} ({{ vlan.description }})</option>
+      <label for="vlan"><b>VLAN</b></label>
+      <select name="vlan" id="vlan" size="{{ vlans|length }}" style="height: 100%;">
+        {% for vlan in vlans %}
+        {% if vlan.vlan_id|int() == interface.ifVlan|int() %}
+        <option value="{{vlan.id}}" selected="selected">{{ vlan.vlan_id }} ({{ vlan.description }})</option>
+        {% else %}
+        <option value="{{vlan.id}}">{{ vlan.vlan_id }} ({{ vlan.description }})</option>
+        {% endif %}
+        {% endfor %}
+      </select>
       {% endif %}
-      {% endfor %}
-    </select>
-    {% endif %}
-    <button class="btn" type="submit">Submit</button>
+      <label for="enabled"><b>Enabled?</b></label>
+      <select name="enabled" id="enabled">
+        {% if interface.ifAdminStatus %}
+        <option value="True" selected="selected">True</option>
+        <option value="False">False</option>
+        {% else %}
+        <option value="False" selected="selected">False</option>
+        <option value="True">True</option>
+        {% endif %}
+      </select>
+      <button class="btn" type="submit">Submit</button>
+    </form>
   </div>
 </div>
 {% endblock %}

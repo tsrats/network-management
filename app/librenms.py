@@ -57,13 +57,15 @@ def update_device_interfaces(device_id: int, libre_device_id: int) -> None:
     token = os.environ.get("LIBRE_TOKEN", "")
     
     headers = {"X-Auth-Token": token}
-    url = base_url + "/api/v0/devices/" + libre_device_id + "/ports?columns=ifName%2Cport_id%2CifAlias%2CifVlan%2CifTrunk"
+    url = base_url + "/api/v0/devices/" + libre_device_id + "/ports?columns=ifName%2Cport_id%2CifAlias%2CifVlan%2CifTrunk%2CifAdminStatus"
     r = requests.get(url, headers=headers)
     text = json.loads(r.text)
     if text['status'] != "ok":
         return(0)
-        
-    load_device_interfaces(device_id, text['ports'])
+    ports = text['ports']
+    for port in ports:
+        port.update({'ifAdminStatus': "True" if port['ifAdminStatus'] == "up" else "False"}) # set bool value based on up/down from libre API
+    load_device_interfaces(device_id, ports)
     
 def update_device_vlans(device_id: int, device_site: str, libre_device_id: int) -> None:
     """
