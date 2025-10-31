@@ -5,6 +5,7 @@
 - [Account](account.md)
 - [Auth](auth.md)
 - [Device](device.md)
+- [Deploy](deploy.md)
 
 ## Functions used outside routes
 - [AWX](awx.md)
