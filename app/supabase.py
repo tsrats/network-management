@@ -553,6 +553,20 @@ def set_device_site(id: int, site: str) -> None:
     audit_action(resp)
     return(resp)
 
+def get_template_by_id(id: int) -> dict:
+    """
+    Returns row from DB for given local template id.
+    """
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("templates")
+        .select("*")
+        .match({"id": id})
+        .execute()
+    )
+    resp = response.data
+    return(resp)
+    
 def get_template_by_awx_id(id: int) -> dict:
     """
     Returns row from DB for given awx template id.

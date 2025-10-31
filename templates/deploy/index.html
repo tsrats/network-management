@@ -5,6 +5,31 @@
 {% block content %}
 <h2><center>Deploy Changes</center></h2>
 <div class="container">
-
+  <div id="splash" onload="pageSpinner()" style="display: none; margin:0;">
+      <div id="loader"></div>
+    </div>
+    <input type="text" id="searchInput" onkeyup="tableSearch()" placeholder="Filter changes by any column...">
+    <div class="clickable-table">
+      <table id="theTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Device</th>
+            <th>Template</th>
+            <th>Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for change in pending_changes %}
+          <tr>
+            <td>{{ change.id }}</td>
+            <td>{{ change.device_id|todevice_name }}</td>
+            <td>{{ change.template_id|totemplate_name }}</td>
+            <td>{{ change.change_body }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
 </div>
 {% endblock %}
