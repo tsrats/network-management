@@ -19,7 +19,7 @@
     <li><a href="{{ url_for('admin', audit=1) }}">Audit log</a></li>
     <li><a href="{{ url_for('templates') }}">Show all AWX Templates</a></li>
   </ul>
-  <div id="splash" onload="myFunction()" style="display: none; margin:0;">
+  <div id="splash" onload="pageSpinner()" style="display: none; margin:0;">
     <div id="loader"></div>
   </div>
   {% if devices %}
@@ -32,7 +32,7 @@
         <option value="{{device.Device_name}},{{device.Libre_id}},{{device.Device_ip}},{{device.Netbox_id}},{{device.Site}}">{{device.Device_name}} ({{device.Device_ip}}) - Site: {{device.Site}}</option>
         {% endfor %}
       </select>
-      <button type="submit" class="btn" onload="myFunction()">Add</button>
+      <button type="submit" class="btn" onload="pageSpinner()">Add</button>
       <button type="button" class="btn" onclick="closeForm()">Cancel</button>
     </form>
     </center>
@@ -48,7 +48,7 @@
         <option value="{{device.id}}">{{device.name}} ({{device.ip}}) - Site: {{device.site}}</option>
         {% endfor %}
       </select>
-      <button type="submit" class="btn" onload="myFunction()"">Delete</button>
+      <button type="submit" class="btn" onload="pageSpinner()"">Delete</button>
       <button type="button" class="btn" onclick="closeForm()">Cancel</button>
     </form>
     </center>

@@ -10,11 +10,12 @@
   </form>
 </center></h3>
 <div class="container">
-  <div id="splash" onload="myFunction()" style="display: none; margin:0;">
+  <div id="splash" onload="pageSpinner()" style="display: none; margin:0;">
     <div id="loader"></div>
   </div>
+  <input type="text" id="searchInput" onkeyup="tableSearch()" placeholder="Filter results...">
   <div class="clickable-table">
-    <table>
+    <table id="theTable">
       <thead>
         <tr>
           <th>Name</th>

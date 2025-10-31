@@ -175,8 +175,9 @@ def templates():
         url = awx_redirect()
         return redirect(url + '#/templates/job_template/' + str(template_id) + '/details')
     api_client_connection = api_client()
+    project_name = os.environ.get("AWX_PROJECT_NAME", "")
     templates = get_awx_templates(api_client_connection)
-    return(render_template("templates.html", templates=templates))
+    return(render_template("templates.html", project_name=project_name, templates=templates))
 
 
 @app.route("/admin", methods=["GET", "POST"])

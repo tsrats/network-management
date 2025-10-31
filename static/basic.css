@@ -413,6 +413,29 @@ tr:hover {
 /* Keep the cursor consistent */
 .clickable-table td { cursor: pointer; }
 
+/* Add filtering of table rows */
+#theTable {
+  border-collapse: collapse; /* Collapse borders */
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+#theTable th, #theTable td {
+  text-align: left; /* Left-align text */
+  padding: 12px; /* Add padding */
+}
+
+#theTable tr {
+  /* Add a bottom border to all table rows */
+  border-bottom: 1px solid #ddd;
+}
+
+#theTable tr.header, #theTable tr:hover {
+  background: inherit;             
+  color: inherit;
+}
+
 /* ==============================
    9. Cards
    ============================== */
