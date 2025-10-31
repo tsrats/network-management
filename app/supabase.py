@@ -552,3 +552,84 @@ def set_device_site(id: int, site: str) -> None:
     resp = response.data
     audit_action(resp)
     return(resp)
+
+def get_template_by_awx_id(id: int) -> dict:
+    """
+    Returns row from DB for given awx template id.
+    """
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("templates")
+        .select("*")
+        .match({"awx_id": id})
+        .execute()
+    )
+    resp = response.data
+    return(resp)
+    
+def load_templates_db(templates: dict) -> None:
+    """
+    Imports all AWX templates into the DB. Action audited.
+    """
+    supabase.postgrest.auth(token=session['supa_token'])
+    audit_log = []
+    for template in templates:
+        result = (
+            supabase.table("templates")
+            .select("id")
+            .match({"awx_id": template['id']})
+            .execute()
+        )
+        if not result.data:
+            response = (
+                supabase.table("templates")
+                .insert({"awx_id": template['id'], "name": template['name']})
+                .execute()
+            )
+            audit_log.append(response.data[0])
+        else:
+            response = (
+                supabase.table("vlans")
+                .upsert({"id": result.data[0]['id'], "awx_id": template['id'], "name": template['name']})
+                .execute()
+            )
+            audit_log.append(response.data[0])
+    audit_action(audit_log)
+    return(response)
+        
+def get_pending_changes(device_id: int = 0) -> dict:
+    """
+    Returns pending changes from pending_changes
+    table, filted by optional device id if given.
+    """
+    supabase.postgrest.auth(token=session['supa_token'])
+    if device_id:
+        response = (
+            supabase.table("pending_changes")
+            .select("*")
+            .match({"device_id": device_id, "confirmed": False})
+            .execute()
+        )
+    else:
+        response = (
+            supabase.table("pending_changes")
+            .select("*")
+            .match({"confirmed": False})
+            .execute()
+        )
+    resp = response.data
+    return(resp)
+    
+def add_to_pending_table(pending_change: dict) -> None:
+    """
+    Adds given dict to pending_changes table. Action audited.
+    """
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("pending_changes")
+        .insert(pending_change)
+        .execute()
+    )
+    resp = response.data
+    audit_action(resp)
+    return(resp)

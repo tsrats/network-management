@@ -3,35 +3,36 @@
 {% block title %}AWX Templates{% endblock %}
 
 {% block content %}
+<center><h2>AWX templates for {{ project_name }}</h2></center>
+<h3><center>
+  <form action="{{ url_for('deploy.load_templates') }}" onsubmit="let x = document.getElementById('splash'); x.style.display = 'block';"  method="post">
+    <input type="submit" value="Import Templates from AWX"> 
+  </form>
+</center></h3>
 <div class="container">
-  <center><h3>AWX templates for {{ project_name }}</h3></center>
+  <div id="splash" onload="pageSpinner()" style="display: none; margin:0;">
+    <div id="loader"></div>
+  </div>
   <div class="clickable-table">
     <table style="width: 100%">
       <thead>
         <tr>
           <th>Name</th>
-          <th>Execution Environment</th>
-          <th>Last Job Status</th>
+          <th>Description</th>
+          <th>Imported?</th>
         </tr>
       </thead>
       <tbody>
       {% for template in templates %}
         <tr>
-          <td><a href="{{ url_for('templates', template_id=template.id) }}" target="_blank">{{ template.name }}</a></td>
-          {% if template.summary_fields['execution_environment'] %}
-          <td><a href="{{ url_for('templates', template_id=template.id) }}" target="_blank">{{ template.summary_fields['execution_environment']['name'] }}</a></td>
-          {% else %}
-          <td><a href="{{ url_for('templates', template_id=template.id) }}" target="_blank">Default</a></td>
-          {% endif %}
-          {% if template.summary_fields['last_job'] %}
-          <td><a href="{{ url_for('templates', template_id=template.id) }}" target="_blank">{{ template.summary_fields['last_job']['status'] }}</a></td>
-          {% else %}
-          <td><a href="{{ url_for('templates', template_id=template.id) }}" target="_blank">not yet ran</a></td>
-          {% endif %}
+          <td><a href="{{ url_for('deploy.show_templates', template_id=template.id) }}" target="_blank">{{ template.name }}</a></td>
+          <td><a href="{{ url_for('deploy.show_templates', template_id=template.id) }}" target="_blank">{{ template.description }}</a></td>
+          <td><a href="{{ url_for('deploy.show_templates', template_id=template.id) }}" target="_blank">{{ template.imported }}</a></td>
         </tr>
       {% endfor %}
       </tbody>
     </table>
   </div>
+  <i>Click any template to see recent job results.</i>
 </div>
 {% endblock %}

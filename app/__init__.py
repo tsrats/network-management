@@ -10,7 +10,7 @@ from app.netbox import nb_client, netbox_redirect, get_all_vlans
 from app.auth import auth, validate_user
 from app.account import account
 from app.device import device_page
-from app.awx import awx_redirect, api_client, get_awx_templates
+from app.deploy import deploy_page
 
 def to_pretty_json(value):
     return json.dumps(value, sort_keys=True,
@@ -29,6 +29,7 @@ app.context_processor(user_context_processor)
 app.register_blueprint(auth)
 app.register_blueprint(account)
 app.register_blueprint(device_page)
+app.register_blueprint(deploy_page)
 app.jinja_env.filters['tojson_pretty'] = to_pretty_json
 app.jinja_env.filters['todate_pretty'] = to_pretty_date
 
@@ -161,24 +162,6 @@ def interface_on_libre():
     port_id = request.args.get('port_id')
     url = libre_redirect()
     return redirect(url + "/device/device=" + device_id + "/tab=port/port=" + port_id + "/")
-    
-@app.route("/templates")
-@login_required
-@token_required
-@supa_auth_required
-def templates():
-    """
-    Displays all AWX templates for project defined in ENV
-    """
-    template_id = request.args.get('template_id')
-    if template_id:
-        url = awx_redirect()
-        return redirect(url + '#/templates/job_template/' + str(template_id) + '/details')
-    api_client_connection = api_client()
-    project_name = os.environ.get("AWX_PROJECT_NAME", "")
-    templates = get_awx_templates(api_client_connection)
-    return(render_template("templates.html", project_name=project_name, templates=templates))
-
 
 @app.route("/admin", methods=["GET", "POST"])
 @login_required

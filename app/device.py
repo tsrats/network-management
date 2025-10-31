@@ -1,6 +1,6 @@
 # import json
 from flask import Blueprint, session, render_template, request, url_for, redirect#, jsonify
-from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, update_interface_db, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site, delete_device_db, set_device_awx_id, get_vlan, get_vlans_not_on_device, add_vlans_to_device
+from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, update_interface_db, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site, delete_device_db, set_device_awx_id, get_vlan, get_vlans_not_on_device, add_vlans_to_device, add_to_pending_table
 from app.decorators import login_required, token_required, supa_auth_required
 from app.awx import awx_redirect, api_client, get_awx_device, get_awx_device_id
 from app.netbox import netbox_redirect
@@ -74,11 +74,12 @@ def interface():
     interface = get_interface(interface_id)
     device_id = request.args.get('device_id', default='')
     device = get_device(device_id)
+    updated = request.args.get('updated', default=False)
     vlans = get_vlans(device_id)
     if interface[0]['ifTrunk']:
-        return render_template("device/interface.html", device=device[0], trunk=True,interface=interface[0])
+        return render_template("device/interface.html", device=device[0], trunk=True,interface=interface[0], updated=updated)
     else:
-        return render_template("device/interface.html", device=device[0], vlans=vlans[0]['vlans'],interface=interface[0])
+        return render_template("device/interface.html", device=device[0], vlans=vlans[0]['vlans'],interface=interface[0], updated=updated)
 
 @device_page.route("/update-interface", methods=["POST"])
 @login_required
@@ -96,8 +97,11 @@ def update_interface():
     vlan_dict = get_vlan(vlan)
     vlan_id = vlan_dict[0]['vlan_id']
     update = {"id": interface_id, "device_id": device_id, "ifAlias": description, "ifVlan": vlan_id, "ifAdminStatus": enabled}
+    # template_id = 
+    # pending_change = {"device_id": device_id, "template": template_id, "change_body": change_body}
     update_interface_db(update)
-    return redirect(url_for("device.interface", id=interface_id, device_id=device_id))
+    # add_to_pending_table(pending_change)
+    return redirect(url_for("device.interface", id=interface_id, device_id=device_id, updated=True))
             
 @device_page.route("/vlans")
 @login_required
