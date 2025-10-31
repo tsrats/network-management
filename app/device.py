@@ -97,10 +97,11 @@ def update_interface():
     vlan_dict = get_vlan(vlan)
     vlan_id = vlan_dict[0]['vlan_id']
     update = {"id": interface_id, "device_id": device_id, "ifAlias": description, "ifVlan": vlan_id, "ifAdminStatus": enabled}
-    # template_id = 
-    # pending_change = {"device_id": device_id, "template": template_id, "change_body": change_body}
-    update_interface_db(update)
-    # add_to_pending_table(pending_change)
+    response = update_interface_db(update)
+    template_id =  3
+    change_body = {"interface_id": response[0]['ifName'], "vlan_id": response[0]['ifVlan'], "description": response[0]['ifAlias']}
+    pending_change = {"device_id": device_id, "template_id": template_id, "change_body": change_body}
+    add_to_pending_table(pending_change)
     return redirect(url_for("device.interface", id=interface_id, device_id=device_id, updated=True))
             
 @device_page.route("/vlans")
