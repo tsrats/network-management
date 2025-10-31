@@ -142,7 +142,19 @@ def device_on_awx():
     awx_device_id = request.args.get('awx_device_id')
     url = awx_redirect()
     return redirect(url + "#/hosts/" + awx_device_id + "/details")
-    
+
+@device_page.route("/device-jobs-on-awx")
+@login_required
+@token_required
+@supa_auth_required
+def device_jobs_on_awx():
+    """
+    Redirect to the device's page on AWX.
+    """
+    awx_device_id = request.args.get('awx_device_id')
+    url = awx_redirect()
+    return redirect(url + "#/hosts/" + awx_device_id + "/jobs")
+        
 @device_page.route("/job-on-awx")
 @login_required
 @token_required

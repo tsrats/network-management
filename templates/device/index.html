@@ -5,25 +5,11 @@
 {% block content %}
 <h2><center>{{device.name}}</center></h2>
 <div class="container">
-  <!-- <div class="clickable-table">
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Description</th>
-          <th>VLAN(s)</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for interface in interfaces %}
-        <tr>
-          <td><a href="{{ url_for('device.interface', id=interface['id'], device_id=interface['device_id']) }}">{{ interface.name }}</a></td>
-          <td><a href="{{ url_for('device.interface', id=interface['id'], device_id=interface['device_id']) }}">{{ interface.description }}</a></td>
-          <td><a href="{{ url_for('device.interface', id=interface['id'], device_id=interface['device_id']) }}">{{ interface.vlan }}</a></td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div> -->
+  <ul>
+    <li><a href="{{ url_for('device.device_on_libre', libre_device_id=device['libre_device_id']) }}" target="_blank">LibreNMS device page</a></li>
+    <li><a href="{{ url_for('device.device_on_netbox', netbox_device_id=device['netbox_device_id']) }}" target="_blank">Netbox device page</a></li>
+    <li><a href="{{ url_for('device.device_on_awx', awx_device_id=device['awx_device_id']) }}" target="_blank">AWX device page</a></li>
+    <li><a href="{{ url_for('device.device_jobs_on_awx', awx_device_id=device['awx_device_id']) }}" target="_blank">Recent jobs on AWX</a></li>
+  </ul>
 </div>
 {% endblock %}
