@@ -228,6 +228,10 @@ def admin():
     except NameError:
         return render_template("admin.html")
 
+@app.errorhandler(404)
+def not_found(e):
+  return render_template("404.html")
+  
 # ---------------- Run ----------------
 if __name__ == "__main__":
     app.run(debug=True)
