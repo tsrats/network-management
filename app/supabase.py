@@ -589,7 +589,7 @@ def load_templates_db(templates: dict) -> None:
             audit_log.append(response.data[0])
         else:
             response = (
-                supabase.table("vlans")
+                supabase.table("templates")
                 .upsert({"id": result.data[0]['id'], "awx_id": template['id'], "name": template['name']})
                 .execute()
             )
