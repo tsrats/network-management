@@ -315,6 +315,126 @@ nav a:hover, nav a:focus {
     background: var(--accent-light);
 }
 
+.btn-back {
+  display: inline-block;
+  border-radius: 4px;
+  background-color: var(--primary-light);
+  border: none;
+  color: #FFFFFF;
+  text-align: center;
+  font-size: inherit;
+  padding: 15px;
+  width: 150px;
+  cursor: pointer;
+  /* background: var(--accent);
+  color: var(--surface);
+  font-size: inherit;
+  width: 150px; */
+}
+
+.btn-back span {
+  display: inline-block;
+  position: relative;
+  transition: 0.5s;
+}
+
+.btn-back span:after {
+  content: '\00ab';
+  position: absolute;
+  opacity: 0;
+  left: -20px;
+  transition: 0.5s;
+}
+
+.btn-back:hover span {
+  padding-left: 25px;
+}
+
+.btn-back:hover span:after {
+  opacity: 1;
+  left: 0;
+}
+
+.btn-push {
+  display: inline-block;
+  border-radius: 4px;
+  background-color: #f4511e;
+  border: none;
+  color: #FFFFFF;
+  text-align: center;
+  font-size: inherit;
+  padding: 20px;
+  width: 200px;
+  cursor: pointer;
+  /* background: var(--accent);
+  color: var(--surface);
+  font-size: inherit;
+  width: 150px; */
+}
+
+.btn-push span {
+  display: inline-block;
+  position: relative;
+  transition: 0.5s;
+}
+
+.btn-push span:after {
+  content: '\00bb';
+  position: absolute;
+  opacity: 0;
+  right: -20px;
+  transition: 0.5s;
+}
+
+.btn-push:hover span {
+  padding-right: 25px;
+}
+
+.btn-push:hover span:after {
+  opacity: 1;
+  right: 0;
+}
+
+.btn-discard {
+  display: inline-block;
+  border-radius: 4px;
+  background-color: #947500;
+  border: none;
+  color: #FFFFFF;
+  text-align: center;
+  font-size: inherit;
+  padding: 20px;
+  width: 200px;
+  cursor: pointer;
+  /* background: var(--accent);
+  color: var(--surface);
+  font-size: inherit;
+  width: 150px; */
+}
+
+.btn-discard span {
+  display: inline-block;
+  position: relative;
+  transition: 0.5s;
+}
+
+.btn-discard span:after {
+  content: '\00bb';
+  position: absolute;
+  opacity: 0;
+  right: -20px;
+  transition: 0.5s;
+}
+
+.btn-discard:hover span {
+  padding-right: 25px;
+}
+
+.btn-discard:hover span:after {
+  opacity: 1;
+  right: 0;
+}
+
 /* ==============================
    7. Forms
    ============================== */

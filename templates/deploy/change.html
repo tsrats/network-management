@@ -8,23 +8,30 @@
   <div id="splash" onload="pageSpinner()" style="display: none; margin:0;">
     <div id="loader"></div>
   </div>
-  <button class="btn" onclick="history.back();"">Go Back</button>
-  <form action="{{ url_for('deploy.deploy_change', id=change['id'], push=True) }}" method="post">
+  <button class="btn-back" onclick="history.back();" style="vertical-align:middle"><span>Go Back</span></button>
+  <form>
     <b>Change Id:</b><input type="text" value="{{ change.id }}" disabled>
     <b>Created:</b><input type="text" value="{{ change.created_at|todate_pretty }}" disabled>
     <b>Device:</b><input type="text" value="{{ change.device_id|todevice_name }}" disabled>
     <b>Template:</b><input type="text" value="{{ change.template_id|totemplate_name }}" disabled>
     <b>Changes:</b>
       <ul>
+        {% if change_list|length == 0 %}
+        <code>None</code>
+        {% else %}
         {% for item in change_list %}
         {% if item.change %}
         <li><code>{{ item.key }}: {{ item.prior }} -> {{ item.new }}</code></li>
-        {% else %}
-        <li><code>{{ item.key }}: Unchanged ({{ item.value }})</code></li>
         {% endif %}
         {% endfor %}
+        {% endif %}
       </ul>
-    <button class="btn">Push Change</button>
+    {% if change_list|length == 0 %}
+    <a href="{{ url_for('deploy.deploy_change', id=change['id'], discard=True) }}"><button class="btn-discard" style="vertical-align:middle"><span>Discard Change</span></button></a>
+    {% else %}
+    <a href="{{ url_for('deploy.deploy_change', id=change['id'], push=True) }}"><button class="btn-push" style="vertical-align:middle"><span>Push Change</span></button></a>
+    <a href="{{ url_for('deploy.deploy_change', id=change['id'], discard=True) }}"><button class="btn-discard" style="vertical-align:middle"><span>Discard Change</span></button></a>
+    {% endif %}
   </form>
 </div>
 {% endblock %}
