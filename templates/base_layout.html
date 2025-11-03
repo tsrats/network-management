@@ -48,7 +48,7 @@
     {% block header %}{% endblock %}
     {% block body %}{% endblock %}
     <footer class="footer">
-      &copy; {{ now.year }} Khoury IT
+      <a href="{{ url_for('index') }}">&copy; {{ now.year }} Khoury IT</a>
     </footer>
   </body>
 </html>

@@ -1,7 +1,8 @@
 import os
+import json
 from flask import session
 from awxkit import config#, utils
-from awxkit.api import ApiV2#, job_templates
+from awxkit.api import ApiV2, job_templates
 from awxkit.api.resources import resources
 from app.supabase import get_device_awx_id
 
@@ -82,3 +83,14 @@ def get_awx_device(api_client: ApiV2, id: int) -> dict:
         return 0
     else:
         return(device)
+        
+def push_awx_template(api_client: ApiV2, template_id: int, vars: dict) -> dict:
+    """
+    Runs given job template on given device with given variables.
+    """
+    job_template = api_client.job_templates.get(id=template_id).results[0]
+    data = '{"extra_vars": ' + json.dumps(vars) + '}'
+    print(data)
+    launch = job_templates.JobTemplate.launch(job_template, json.loads(data))
+    
+    return(launch)

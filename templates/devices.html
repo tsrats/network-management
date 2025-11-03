@@ -19,7 +19,11 @@
         <tr>
           <td><a href="{{ url_for('device.device', device_id=device['id']) }}">{{ device.name }}</a></td>
           <td><a href="{{ url_for('device.device', device_id=device['id']) }}">{{ device.ip }}</a></td>
-          <td><a href="{{ url_for('device.device', device_id=device['id']) }}">{{ device.status }}</a></td>
+          {% if device.id|getdevice_status %}
+          <td><a href="{{ url_for('device.device', device_id=device['id']) }}">Changes Pending</a></td>
+          {% else %}
+          <td><a href="{{ url_for('device.device', device_id=device['id']) }}">Up To Date</a></td>
+          {% endif %}
         </tr>
       {% endfor %}
       </tbody>

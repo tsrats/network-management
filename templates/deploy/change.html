@@ -26,34 +26,35 @@
         </tr>
       </tbody>
     </table>
-    <b>Changes:</b>
+    <br/><b>Changes:</b>
     {% if change_list|length == 0 %} <!--Current values match the pending changes, allow only discard-->
-      None
-      <a href="{{ url_for('deploy.deploy_change', id=change['id'], discard=True) }}"><button class="btn-discard" style="vertical-align:middle"><span>Discard Change</span></button></a>
-      {% else %} <!--Current values do not match the pending changes-->
-      <table>
-        <thead>
-          <tr>
-            <th>Value</th>
-            <th>Current Value</th>
-            <th>New Value</th>
-          </tr>
-        </thead>
-        <tbody>
-        {% for item in change_list %}
-        {% if item.change %}
-          <tr>
-            <td>{{ item.key|toname_pretty }}</td>
-            <td>{{ item.prior }}</td>
-            <td>{{ item.new }}</td>
-          </tr>
-        {% endif %}
-        {% endfor %}
-        </tbody>
-      </table>
-    <a href="{{ url_for('deploy.deploy_change', id=change['id'], push=True) }}"><button class="btn-push" style="vertical-align:middle"><span>Push Change</span></button></a>
-    <a href="{{ url_for('deploy.deploy_change', id=change['id'], discard=True) }}"><button class="btn-discard" style="vertical-align:middle"><span>Discard Change</span></button></a>
-    {% endif %}
-  </form>
+    None
+    </form><br/>
+    <button class="btn-discard" style="vertical-align:middle" onclick="window.location.href = '{{ url_for('deploy.deploy_change', id=change['id'], discard=1)}}';"); "><span>Discard Change</span></button>
+    {% else %} <!--Current values do not match the pending changes-->
+    <table>
+      <thead>
+        <tr>
+          <th>Value</th>
+          <th>Current Value</th>
+          <th>New Value</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for item in change_list %}
+      {% if item.change %}
+        <tr>
+          <td>{{ item.key|toname_pretty }}</td>
+          <td>{{ item.prior }}</td>
+          <td>{{ item.new }}</td>
+        </tr>
+      {% endif %}
+      {% endfor %}
+      </tbody>
+    </table>
+  </form><br/>
+  <button class="btn-push" style="vertical-align:middle" onclick="window.location.href = '{{ url_for('deploy.deploy_home') }}' ; window.open('{{ url_for('deploy.deploy_change', id=change['id'], push=1)}}','_blank'); "><span>Push Change</span></button><br/><br/>
+  <button class="btn-discard" style="vertical-align:middle" onclick="window.location.href = '{{ url_for('deploy.deploy_change', id=change['id'], discard=1)}}';"); "><span>Discard Change</span></button>
+  {% endif %}
 </div>
 {% endblock %}
