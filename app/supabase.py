@@ -119,6 +119,10 @@ def get_token_by_user() -> str:
         return "Other error occured"    
         
 def get_pretty_name(internal_name: str) -> str:
+    """
+    Takes the name of an internal column and returns a user
+    friendly value to display in output.
+    """
     resp = supabase.auth.get_user()
     response = (
         supabase.table("name_mapping")
