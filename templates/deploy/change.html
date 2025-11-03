@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+
+{% block title %}Change {{change.id}}{% endblock %}
+
+{% block content %}
+<h2><center>Deploy Changes</center></h2>
+<div class="container">
+  <div id="splash" onload="pageSpinner()" style="display: none; margin:0;">
+    <div id="loader"></div>
+  </div>
+  <button class="btn" onclick="history.back();"">Go Back</button>
+  <form action="{{ url_for('deploy.deploy_change', id=change['id'], push=True) }}" method="post">
+    <b>Change Id:</b><input type="text" value="{{ change.id }}" disabled>
+    <b>Created:</b><input type="text" value="{{ change.created_at|todate_pretty }}" disabled>
+    <b>Device:</b><input type="text" value="{{ change.device_id|todevice_name }}" disabled>
+    <b>Template:</b><input type="text" value="{{ change.template_id|totemplate_name }}" disabled>
+    <b>Changes:</b>
+      <ul>
+        {% for item in change_list %}
+        {% if item.change %}
+        <li><code>{{ item.key }}: {{ item.prior }} -> {{ item.new }}</code></li>
+        {% else %}
+        <li><code>{{ item.key }}: Unchanged ({{ item.value }})</code></li>
+        {% endif %}
+        {% endfor %}
+      </ul>
+    <button class="btn">Push Change</button>
+  </form>
+</div>
+{% endblock %}

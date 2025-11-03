@@ -37,7 +37,11 @@
       <li><a href="{{ url_for('device.interfaces', device_id=device['id']) }}">Interfaces</a></li>
       <li><a href="{{ url_for('device.device_vlans', device_id=device['id']) }}">Vlans</a></li>
       <li><a href="{{ url_for('device.advanced', device_id=device['id']) }}">Advanced</a></li>
-      <li class="device-status">Current Status: {{ device.status }}</li>
+      {% if device.id|getdevice_status %}
+      <li class="device-status">Status: Pending Changes</li>
+      {% else %}
+      <li class="device-status">Status: Device Updated</li>
+      {% endif %}
     </ul>
   {% endif %}
   {% block content %}{% endblock %}

@@ -22,10 +22,10 @@
         <tbody>
           {% for change in pending_changes %}
           <tr>
-            <td>{{ change.id }}</td>
-            <td>{{ change.device_id|todevice_name }}</td>
-            <td>{{ change.template_id|totemplate_name }}</td>
-            <td>{{ change.change_body }}</td>
+            <td><a href="{{ url_for('deploy.deploy_change', id=change['id']) }}">{{ change.id }}</a></td>
+            <td><a href="{{ url_for('deploy.deploy_change', id=change['id']) }}">{{ change.device_id|todevice_name }}</a></td>
+            <td><a href="{{ url_for('deploy.deploy_change', id=change['id']) }}">{{ change.template_id|totemplate_name }}</a></td>
+            <td><a href="{{ url_for('deploy.deploy_change', id=change['id']) }}">{{ change.change_body|tojson_pretty }}</a></td>
           </tr>
           {% endfor %}
         </tbody>

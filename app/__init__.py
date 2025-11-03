@@ -3,7 +3,7 @@ import json
 from datetime import datetime
 from markupsafe import escape
 from flask import Flask, g, session, render_template, request, redirect#, jsonify
-from app.supabase import get_device, get_template_by_id, user_context_processor, get_devices, get_vlans, load_vlans, get_audit_log
+from app.supabase import get_device, get_pending_status, get_template_by_id, user_context_processor, get_devices, get_vlans, load_vlans, get_audit_log
 from app.decorators import login_required, token_required, supa_auth_required
 from app.librenms import get_port_by_mac, get_port_by_ip, libre_redirect, get_new_devices_by_group
 from app.netbox import nb_client, netbox_redirect, get_all_vlans
@@ -15,7 +15,7 @@ from app.deploy import deploy_page
 def to_pretty_json(value):
     return json.dumps(value, sort_keys=True,
         indent=4, separators=(',', ': '))
-        
+
 def to_pretty_date(value):
     timestamp = datetime.strptime(value, "%Y-%m-%dT%H:%M:%S.%f%z")
     return timestamp.strftime("%B %d, %Y - %H:%M:%S")
@@ -28,6 +28,9 @@ def to_template_name(value):
     template = get_template_by_id(value)
     return template[0]['name']
     
+def get_device_status(value):
+    return(get_pending_status(value))
+
 # ---------------- Configuration ----------------
 app = Flask(__name__, template_folder="../templates", static_folder="../static")
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "")
@@ -42,6 +45,7 @@ app.jinja_env.filters['tojson_pretty'] = to_pretty_json
 app.jinja_env.filters['todate_pretty'] = to_pretty_date
 app.jinja_env.filters['todevice_name'] = to_device_name
 app.jinja_env.filters['totemplate_name'] = to_template_name
+app.jinja_env.filters['getdevice_status'] = get_device_status
 
 @app.context_processor
 def inject_now():

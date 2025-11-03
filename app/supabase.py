@@ -185,6 +185,21 @@ def get_device(id: int) -> dict:
     resp = response.data
     return(resp)
     
+def get_pending_status(id: int) -> bool:
+    """
+    Returns boolean for given device id if it has pending
+    changes or not.
+    """
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("devices_with_pending")
+        .select("*")
+        .match({"id": id})
+        .execute()
+    )
+    resp = response.data
+    return(resp)
+    
 def get_device_awx_id(id: int) -> int:
     """
     Returns AWX device ID for given device id
@@ -349,6 +364,20 @@ def get_interface(id: int) -> dict:
         supabase.table("interfaces")
         .select("*")
         .match({"id": id})
+        .execute()
+    )
+    resp = response.data
+    return(resp)
+
+def get_interface_by_name(device_id: int, if_name: str) -> dict:
+    """
+    Returns interface row given interface id
+    """
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("interfaces")
+        .select("*")
+        .match({"device_id": device_id, "ifName": if_name})
         .execute()
     )
     resp = response.data
@@ -611,13 +640,20 @@ def load_templates_db(templates: dict) -> None:
     audit_action(audit_log)
     return(response)
         
-def get_pending_changes(device_id: int = 0) -> dict:
+def get_pending_changes(change_id: int = 0, device_id: int = 0) -> dict:
     """
     Returns pending changes from pending_changes
     table, filted by optional device id if given.
     """
     supabase.postgrest.auth(token=session['supa_token'])
-    if device_id:
+    if change_id:
+        response = (
+            supabase.table("pending_changes")
+            .select("*")
+            .match({"id": change_id, "confirmed": False})
+            .execute()
+        )
+    elif device_id:
         response = (
             supabase.table("pending_changes")
             .select("*")

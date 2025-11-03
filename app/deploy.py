@@ -1,6 +1,6 @@
 import os
 from flask import Blueprint, render_template, request, redirect, url_for#, session
-from app.supabase import get_pending_changes, get_template_by_awx_id, user_context_processor, load_templates_db
+from app.supabase import get_pending_changes, get_template_by_awx_id, user_context_processor, load_templates_db, get_interface_by_name
 from app.decorators import login_required, token_required, supa_auth_required
 from app.awx import awx_redirect, api_client, get_awx_templates
 
@@ -18,6 +18,28 @@ def deploy_home():
     pending_changes = get_pending_changes()
     return render_template("deploy/index.html", pending_changes=pending_changes)
     
+@deploy_page.route("/change")
+@login_required
+@token_required
+@supa_auth_required
+def deploy_change():
+    """
+    Individual change page for pushing change to device.
+    """
+    change_id = request.args.get('id')
+    change = get_pending_changes(change_id=change_id)[0]
+    if "ifName" in change['change_body']:
+        change_body = change['change_body']
+        curr_if = get_interface_by_name(change['device_id'], change_body['ifName'])[0]
+    change_list = []
+    for key in change['change_body']:
+        if key not in curr_if or curr_if[key] != change['change_body'][key]:
+            change_list.append({"key": key, "change": True, "prior": curr_if[key], "new": change['change_body'][key]})
+        else:
+            change_list.append({"key": key, "change": False, "value": curr_if[key]})
+    print(change_list)
+    return render_template("deploy/change.html", change=change, change_list=change_list)
+
 @deploy_page.route("/templates")
 @login_required
 @token_required
