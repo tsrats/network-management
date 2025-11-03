@@ -15,17 +15,30 @@
     <b>Device:</b><input type="text" value="{{ change.device_id|todevice_name }}" disabled>
     <b>Template:</b><input type="text" value="{{ change.template_id|totemplate_name }}" disabled>
     <b>Changes:</b>
-      <ul>
-        {% if change_list|length == 0 %}
-        <code>None</code>
-        {% else %}
+      {% if change_list|length == 0 %}
+      <code>None</code>
+      {% else %}
+      <table>
+        <thead>
+          <tr>
+            <th>Value</th>
+            <th>Current Value</th>
+            <th>New Value</th>
+          </tr>
+        </thead>
+        <tbody>
         {% for item in change_list %}
         {% if item.change %}
-        <li><code>{{ item.key }}: {{ item.prior }} -> {{ item.new }}</code></li>
-        {% endif %}
-        {% endfor %}
-        {% endif %}
-      </ul>
+          <tr>
+            <td>{{ item.key|toname_pretty }}</td>
+            <td>{{ item.prior }}</td>
+            <td>{{ item.new }}</td>
+          </tr>
+          {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
     {% if change_list|length == 0 %}
     <a href="{{ url_for('deploy.deploy_change', id=change['id'], discard=True) }}"><button class="btn-discard" style="vertical-align:middle"><span>Discard Change</span></button></a>
     {% else %}

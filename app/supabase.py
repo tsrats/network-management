@@ -117,7 +117,18 @@ def get_token_by_user() -> str:
             return "No ID Found"   
     except (AuthApiError, AuthRetryableError):
         return "Other error occured"    
-
+        
+def get_pretty_name(internal_name: str) -> str:
+    resp = supabase.auth.get_user()
+    response = (
+        supabase.table("name_mapping")
+        .select("pretty_name")
+        .match({"internal_name": internal_name})
+        .execute()
+    )
+    resp = response.data
+    return(resp[0]['pretty_name'])
+    
 def audit_action(action: int) -> None:
     """
     Adds CRUD action done from referring function

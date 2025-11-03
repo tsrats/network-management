@@ -3,7 +3,7 @@ import json
 from datetime import datetime
 from markupsafe import escape
 from flask import Flask, g, session, render_template, request, redirect#, jsonify
-from app.supabase import get_device, get_pending_status, get_template_by_id, user_context_processor, get_devices, get_vlans, load_vlans, get_audit_log
+from app.supabase import get_pretty_name, get_device, get_pending_status, get_template_by_id, user_context_processor, get_devices, get_vlans, load_vlans, get_audit_log
 from app.decorators import login_required, token_required, supa_auth_required
 from app.librenms import get_port_by_mac, get_port_by_ip, libre_redirect, get_new_devices_by_group
 from app.netbox import nb_client, netbox_redirect, get_all_vlans
@@ -20,6 +20,9 @@ def to_pretty_date(value):
     timestamp = datetime.strptime(value, "%Y-%m-%dT%H:%M:%S.%f%z")
     return timestamp.strftime("%B %d, %Y - %H:%M:%S")
     
+def to_pretty_name(value):
+    return get_pretty_name(value)
+
 def to_device_name(value):
     device = get_device(value)
     return device[0]['name']
@@ -43,6 +46,7 @@ app.register_blueprint(device_page)
 app.register_blueprint(deploy_page)
 app.jinja_env.filters['tojson_pretty'] = to_pretty_json
 app.jinja_env.filters['todate_pretty'] = to_pretty_date
+app.jinja_env.filters['toname_pretty'] = to_pretty_name
 app.jinja_env.filters['todevice_name'] = to_device_name
 app.jinja_env.filters['totemplate_name'] = to_template_name
 app.jinja_env.filters['getdevice_status'] = get_device_status

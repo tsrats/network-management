@@ -35,8 +35,6 @@ def deploy_change():
     for key in change['change_body']:
         if key not in curr_if or curr_if[key] != change['change_body'][key]:
             change_list.append({"key": key, "change": True, "prior": curr_if[key], "new": change['change_body'][key]})
-        # else:
-        #     change_list.append({"key": key, "change": False, "value": curr_if[key]})
     print(change_list)
     return render_template("deploy/change.html", change=change, change_list=change_list)
 
