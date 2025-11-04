@@ -133,7 +133,7 @@ def get_pretty_name(internal_name: str) -> str:
     resp = response.data
     return(resp[0]['pretty_name'])
     
-def audit_action(action: int) -> None:
+def audit_action(action: dict) -> None:
     """
     Adds CRUD action done from referring function
     to the audit table
@@ -742,20 +742,6 @@ def set_change_status(id: int, status: str) -> None:
         .execute()
     )
     resp = response.data
+    resp[0]['status_changed'] = status
     audit_action(resp)
     return(resp)
-        
-# def set_change_to_discarded(id: int) -> None:
-    # """
-    # Sets given change id to discarded. Action audited.
-    # """
-    # supabase.postgrest.auth(token=session['supa_token'])
-    # response = (
-    #     supabase.table("pending_changes")
-    #     .update({"discarded": True})
-    #     .eq("id", id)
-    #     .execute()
-    # )
-    # resp = response.data
-    # audit_action(resp)
-    # return(resp)
