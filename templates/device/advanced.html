@@ -6,22 +6,26 @@
 <script>
   function openForm() {
      document.getElementById("editID").style.display = "block";
-     document.getElementById("showAWX").style.display = "none";
-     document.getElementById("showJobs").style.display = "none";
+     document.getElementById("showDebugging").style.display = "none";
+     // document.getElementById("showJobs").style.display = "none";
      document.getElementById("deviceSite").style.display = "none";
   }
   
   function closeForm() {
      document.getElementById("editID").style.display = "none";
-     document.getElementById("showAWX").style.display = "block";
-     document.getElementById("showJobs").style.display = "block";
+     document.getElementById("showDebugging").style.display = "block";
+     // document.getElementById("showJobs").style.display = "block";
      document.getElementById("deviceSite").style.display = "block";
   }
 </script>
 <h2><center>Advanced Device Options</center></h2>
 <div class="container">
+  <div id="splash" onload="pageSpinner()" style="display: none; margin:0;">
+    <div id="loader"></div>
+  </div>
   {% if info %}
   <h3><center>AWX Info</center></h3>
+  <button class="btn-back" onclick="history.back();" style="vertical-align:middle"><span>Go Back</span></button>
   <pre><code>{{ info }}</code></pre>
   {% else %}
   <i><center>(click on a system name to open device in that system if applicable)</center></i>
@@ -68,11 +72,35 @@
       </form>
     </center>
   </div>
+  <div class="container" id="showDebugging">
+    <!-- <center> -->
+      Debugging:<br  />
+      <!-- <button class="btn-discard" style="vertical-align:middle" onclick="window.location.href = '"{{ url_for('device.advanced', device_id=device['id'], job_results=True) }}';"); "><span>Show recent jobs for this device</span></button> -->
+      <form action="{{ url_for('device.advanced', device_id=device['id'], job_results=True) }}" method="post">
+        <button type="submit" class="btn-device" style="vertical-align:middle"><span>Show recent jobs for this device</span></button>
+      </form><br  />
+      {%if device.awx_device_id|int() == 0%}
+      <form action="{{ url_for('device.set_awx_id', device_id=device['id']) }}" method="post">
+        <button type="submit" class="btn-device" style="vertical-align:middle"><span>Set AWX ID Automatically</span></button>
+      </form><br  />
+      {% else %}
+      <form action="{{ url_for('device.advanced', device_id=device['id'], awx_info=True) }}" method="post">
+        <button type="submit" class="btn-device" style="vertical-align:middle"><span>Show AWX info</span></button>
+      </form><br  />
+      {% endif %}
+      <form action="{{ url_for('device.run_load_interfaces', libre_device_id=device['libre_device_id'], device_id=device['id']) }}" onsubmit="let x = document.getElementById('splash'); x.style.display = 'block';"  method="post">
+        <button type="submit" class="btn-device" style="vertical-align:middle"><span>Update Interfaces from LibreNMS</span></button>
+      </form><br  />
+      <form action="{{ url_for('device.run_load_vlans', libre_device_id=device['libre_device_id'], device_id=device['id']) }}" onsubmit="let x = document.getElementById('splash'); x.style.display = 'block';"  method="post">
+        <button type="submit" class="btn-device" style="vertical-align:middle"><span>Update VLANs from LibreNMS</span></button>
+      </form>
+    <!-- </center> -->
+  </div>
   <div class="container" id="deviceSite">
-    <center>
+    <!-- <center> -->
       Device Site (For VLAN):
       <form action="{{ url_for('device.device_site', device_id=device['id']) }}" method="post">
-        <select name="site" id="site">
+        <select name="site" id="site" size="{{ sites|length }}">
           {% for site in sites %}
           {% if site.site == device_site.site %}
           <option selected="selected" value="{{site.site}}">{{site.site}}</option>
@@ -81,31 +109,10 @@
           {% endif %}
           {% endfor %}
         </select>
-        <input type="submit" value="Save Site">
+        <button type="submit" class="btn-device" style="vertical-align:middle"><span>Save Site</span></button>
+        <!-- <input type="submit" value="Save Site"> -->
       </form>
-    </center>
-  </div>
-  <div class="container" id="showJobs">
-    <center>
-      Debugging:
-      <form action="{{ url_for('device.advanced', device_id=device['id'], job_results=True) }}" method="post">
-        <input type="submit" value="Show recent jobs for this device">
-      </form>
-    </center>
-  </div>
-  <div class="container" id="showAWX">
-    <center>
-      Debugging:
-      {%if device.awx_device_id|int() == 0%}
-      <form action="{{ url_for('device.set_awx_id', device_id=device['id']) }}" method="post">
-        <input type="submit" value="Set AWX ID Automatically">
-      </form>
-      {% else %}
-      <form action="{{ url_for('device.advanced', device_id=device['id'], awx_info=True) }}" method="post">
-        <input type="submit" value="Show AWX info">
-      </form>
-      {% endif %}
-    </center>
+    <!-- </center> -->
   </div>
   {% endif %}
 </div>

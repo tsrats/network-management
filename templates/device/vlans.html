@@ -4,15 +4,7 @@
 
 {% block content %}
 <h2><center>VLANs</center></h2>
-<h3><center>
-  <form action="{{ url_for('device.run_load_vlans', libre_device_id=device['libre_device_id'], device_id=device['id']) }}" onsubmit="let x = document.getElementById('splash'); x.style.display = 'block';"  method="post">
-    <input type="submit" value="Update VLANs from LibreNMS"> 
-  </form>
-</center></h3>
 <div class="container">
-  <div id="splash" onload="pageSpinner()" style="display: none; margin:0;">
-    <div id="loader"></div>
-  </div>
   <input type="text" id="searchInput" onkeyup="tableSearch()" placeholder="Filter vlans by any column...">
   <div class="clickable-table">
     <table id="theTable">
@@ -42,6 +34,6 @@
     <option value="{{vlan.id}}">{{ vlan.vlan_id }} ({{ vlan.description }}) - {{ vlan.site}}</option>
     {% endfor %}
   </select>
-  <button class="btn" type="submit">Add Selected to Device</button>
+  <button type="submit" class="btn-device" style="vertical-align:middle"><span>Add Selected to Device</span></button>
 </div>
 {% endblock %}

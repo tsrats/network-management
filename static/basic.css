@@ -430,10 +430,11 @@ nav a:hover, nav a:focus {
   padding-right: 25px;
 }
 
-.btn-confirm:hover span:after {
+.btn-discard:hover span:after {
   opacity: 1;
   right: 0;
 }
+
 .btn-confirm {
   display: inline-block;
   border-radius: 4px;
@@ -470,6 +471,46 @@ nav a:hover, nav a:focus {
 }
 
 .btn-confirm:hover span:after {
+  opacity: 1;
+  right: 0;
+}
+
+.btn-device {
+  display: inline-block;
+  border-radius: 4px;
+  background-color: var(--primary-light);
+  border: none;
+  color: #FFFFFF;
+  text-align: center;
+  font-size: inherit;
+  padding: 20px;
+  width: fit-content;
+  cursor: pointer;
+  /* background: var(--accent);
+  color: var(--surface);
+  font-size: inherit;
+  width: 150px; */
+}
+
+.btn-device span {
+  display: inline-block;
+  position: relative;
+  transition: 0.5s;
+}
+
+.btn-device span:after {
+  content: '\00bb';
+  position: absolute;
+  opacity: 0;
+  right: -20px;
+  transition: 0.5s;
+}
+
+.btn-device:hover span {
+  padding-right: 25px;
+}
+
+.btn-device:hover span:after {
   opacity: 1;
   right: 0;
 }

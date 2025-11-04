@@ -181,6 +181,7 @@ def get_devices() -> dict:
     response = (
         supabase.table("devices")
         .select("*")
+        .order("name", desc=False)
         .execute()
     )
     resp = response.data

@@ -6,11 +6,6 @@
 {% if results %}
 {% if ip %}
 <h2><center>Search Results for {{ip}}</center></h2>
-<h3><center>
-  <form action="{{ url_for('port_search', MAC=mac) }}" onsubmit="let x = document.getElementById('splash'); x.style.display = 'block';"  method="post">
-    <input type="submit" value="Locate device by mac"> 
-  </form>
-</center></h3>
 {% elif mac %}
 <h2><center>Search Results for {{mac}}</center></h2>
 {% endif %}
@@ -42,7 +37,14 @@
         {% endfor %}
       </tbody>
     </table>
-  </div>
+  </div><br />
+  {% if ip %}
+  <center>
+    <form action="{{ url_for('port_search', MAC=mac) }}" onsubmit="let x = document.getElementById('splash'); x.style.display = 'block';"  method="post">
+      <button type="submit" class="btn-device" style="vertical-align:middle"><span>Locate device by mac</span></button>
+    </form>
+  </center>
+  {% endif %}
 </div>
 {% else %}
 <h2><center>IP and MAC Search</center></h2>
@@ -59,8 +61,7 @@
     <input type="text" id="MAC" name="MAC" placeholder="aa:bb:cc:dd:ee:ff">
     <label for="IP">IP Address:</label>
     <input type="IP" id="IP" name="IP" placeholder="10.200.123.1">
-    <input type="submit" value="Search">  
-    <!-- <button class="btn" type="submit">Search</button> -->
+    <button type="submit" class="btn-device" style="vertical-align:middle"><span>Search</span></button>
   </form>
   </center>
 </div>

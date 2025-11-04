@@ -4,11 +4,6 @@
 
 {% block content %}
 <h2><center>Global VLANs</center></h2>
-<h3><center>
-  <form action="{{ url_for('run_load_vlans') }}" onsubmit="let x = document.getElementById('splash'); x.style.display = 'block';"  method="post">
-    <input type="submit" value="Update VLANs from Netbox"> 
-  </form>
-</center></h3>
 <div class="container">
   <div id="splash" onload="pageSpinner()" style="display: none; margin:0;">
     <div id="loader"></div>
@@ -35,6 +30,11 @@
         {% endfor %}
       </tbody>
     </table>
-  </div>
+  </div><br  />
+  <center>
+    <form action="{{ url_for('run_load_vlans') }}" onsubmit="let x = document.getElementById('splash'); x.style.display = 'block';"  method="post">
+      <button type="submit" class="btn-device" style="vertical-align:middle"><span>Update VLANs from NetBox</span></button>
+    </form>
+  </center>
 </div>
 {% endblock %}
