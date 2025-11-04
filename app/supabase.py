@@ -281,7 +281,7 @@ def add_new_device(name: str, ip: int, libre_id: int, netbox_id: int) -> None:
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("devices")
-        .insert({'libre_device_id': libre_id, "netbox_device_id": netbox_id, "name": name, "ip": ip, "status": "New"})
+        .insert({'libre_device_id': libre_id, "netbox_device_id": netbox_id, "name": name, "ip": ip})
         .execute()
     )
     resp = response.data
