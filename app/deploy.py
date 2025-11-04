@@ -1,6 +1,6 @@
 import os
 from flask import Blueprint, render_template, request, redirect, url_for#, session
-from app.supabase import get_pending_changes, set_change_to_pushed, set_change_to_discarded, get_template_by_awx_id, user_context_processor, load_templates_db, get_interface_by_name, get_device_name, get_awx_template_id
+from app.supabase import get_pending_changes, set_change_status, get_template_by_awx_id, user_context_processor, load_templates_db, get_device_name, get_awx_template_id
 from app.decorators import login_required, token_required, supa_auth_required
 from app.awx import awx_redirect, api_client, get_awx_templates, push_awx_template
 
@@ -29,7 +29,11 @@ def deploy_change():
     change_id = request.args.get('id')
     discard = request.args.get('discard')
     if discard:
-        set_change_to_discarded(change_id)
+        set_change_status(change_id, "discarded")
+        return(redirect(url_for("deploy.deploy_home")))
+    confirmed = request.args.get('confirmed')
+    if confirmed:
+        set_change_status(change_id, "confirmed")
         return(redirect(url_for("deploy.deploy_home")))
     change = get_pending_changes(change_id=change_id)[0]
     push = request.args.get('push')
@@ -39,7 +43,7 @@ def deploy_change():
         change['change_body']['host'] = hostname
         awx_api_client = api_client()
         result = push_awx_template(awx_api_client, awx_template_id, change['change_body'])
-        set_change_to_pushed(change_id)
+        set_change_status(change_id, "pushed")
         return(redirect(awx_redirect() + "/#/jobs/playbook/" + str(result['id'])))  
     return render_template("deploy/change.html", change=change)
 

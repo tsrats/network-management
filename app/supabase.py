@@ -730,14 +730,14 @@ def get_awx_template_id(id: int) -> int:
     resp = response.data
     return(resp[0]['awx_id'])
     
-def set_change_to_pushed(id: int) -> None:
+def set_change_status(id: int, status: str) -> None:
     """
     Sets given change id to discarded. Action audited.
     """
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("pending_changes")
-        .update({"pushed": True})
+        .update({status: True})
         .eq("id", id)
         .execute()
     )
@@ -745,17 +745,17 @@ def set_change_to_pushed(id: int) -> None:
     audit_action(resp)
     return(resp)
         
-def set_change_to_discarded(id: int) -> None:
-    """
-    Sets given change id to discarded. Action audited.
-    """
-    supabase.postgrest.auth(token=session['supa_token'])
-    response = (
-        supabase.table("pending_changes")
-        .update({"discarded": True})
-        .eq("id", id)
-        .execute()
-    )
-    resp = response.data
-    audit_action(resp)
-    return(resp)
+# def set_change_to_discarded(id: int) -> None:
+    # """
+    # Sets given change id to discarded. Action audited.
+    # """
+    # supabase.postgrest.auth(token=session['supa_token'])
+    # response = (
+    #     supabase.table("pending_changes")
+    #     .update({"discarded": True})
+    #     .eq("id", id)
+    #     .execute()
+    # )
+    # resp = response.data
+    # audit_action(resp)
+    # return(resp)

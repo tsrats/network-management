@@ -430,7 +430,46 @@ nav a:hover, nav a:focus {
   padding-right: 25px;
 }
 
-.btn-discard:hover span:after {
+.btn-confirm:hover span:after {
+  opacity: 1;
+  right: 0;
+}
+.btn-confirm {
+  display: inline-block;
+  border-radius: 4px;
+  background-color: #009412;
+  border: none;
+  color: #FFFFFF;
+  text-align: center;
+  font-size: inherit;
+  padding: 20px;
+  width: 200px;
+  cursor: pointer;
+  /* background: var(--accent);
+  color: var(--surface);
+  font-size: inherit;
+  width: 150px; */
+}
+
+.btn-confirm span {
+  display: inline-block;
+  position: relative;
+  transition: 0.5s;
+}
+
+.btn-confirm span:after {
+  content: '\00bb';
+  position: absolute;
+  opacity: 0;
+  right: -20px;
+  transition: 0.5s;
+}
+
+.btn-confirm:hover span {
+  padding-right: 25px;
+}
+
+.btn-confirm:hover span:after {
   opacity: 1;
   right: 0;
 }
