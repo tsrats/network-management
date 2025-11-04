@@ -1,5 +1,4 @@
 import os
-import json
 from flask import session
 from awxkit import config#, utils
 from awxkit.api import ApiV2, job_templates
