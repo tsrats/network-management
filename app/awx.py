@@ -89,8 +89,8 @@ def push_awx_template(api_client: ApiV2, template_id: int, vars: dict) -> dict:
     Runs given job template on given device with given variables.
     """
     job_template = api_client.job_templates.get(id=template_id).results[0]
-    data = '{"extra_vars": ' + json.dumps(vars) + '}'
+    data = {"extra_vars": vars}
     print(data)
-    launch = job_templates.JobTemplate.launch(job_template, json.loads(data))
+    launch = job_templates.JobTemplate.launch(job_template, data)
     
     return(launch)
