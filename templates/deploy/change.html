@@ -27,34 +27,26 @@
       </tbody>
     </table>
     <br/><b>Changes:</b>
-    {% if change_list|length == 0 %} <!--Current values match the pending changes, allow only discard-->
-    None
-    </form><br/>
-    <button class="btn-discard" style="vertical-align:middle" onclick="window.location.href = '{{ url_for('deploy.deploy_change', id=change['id'], discard=1)}}';"); "><span>Discard Change</span></button>
-    {% else %} <!--Current values do not match the pending changes-->
     <table>
       <thead>
         <tr>
-          <th>Value</th>
+          <th>Object</th>
           <th>Current Value</th>
           <th>New Value</th>
         </tr>
       </thead>
       <tbody>
-      {% for item in change_list %}
-      {% if item.change %}
+      {% for key,value in change.change_body.items() %}
         <tr>
-          <td>{{ item.key|toname_pretty }}</td>
-          <td>{{ item.prior }}</td>
-          <td>{{ item.new }}</td>
+          <td>{{ key|toname_pretty|safe }}</td>
+          <td>{{ change.previous_values[key] }}</td>
+          <td>{{ value }}</td>
         </tr>
-      {% endif %}
       {% endfor %}
       </tbody>
     </table>
   </form><br/>
   <button class="btn-push" style="vertical-align:middle" onclick="window.location.href = '{{ url_for('deploy.deploy_home') }}' ; window.open('{{ url_for('deploy.deploy_change', id=change['id'], push=1)}}','_blank'); "><span>Push Change</span></button><br/><br/>
   <button class="btn-discard" style="vertical-align:middle" onclick="window.location.href = '{{ url_for('deploy.deploy_change', id=change['id'], discard=1)}}';"); "><span>Discard Change</span></button>
-  {% endif %}
 </div>
 {% endblock %}

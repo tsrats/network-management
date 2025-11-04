@@ -9,7 +9,7 @@
   <!-- <a href="{{ url_for('device.interfaces', device_id=device['id']) }}"><button class="btn btn-success">Updated! Return to interfaces.</button></a> -->
   {% endif %}
   <div class="form" id="updateInt">
-    <form action="{{ url_for('device.update_interface', device_id=device['id'], interface_id=interface['id']) }}" class="form-container" method="POST">
+    <form action="{{ url_for('device.update_interface', device_id=device['id'], interface_id=interface['id'], prevAlias=interface['ifAlias'], prevVlan=interface['ifVlan'], prevAdminStatus=interface['ifAdminStatus']) }}" class="form-container" method="POST">
       <label for="interface"><b>Interface</b></label>
       <input name="interface" type="text" value="{{ interface.ifName }}" disabled>
       <label for="description"><b>Description</b></label>

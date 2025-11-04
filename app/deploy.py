@@ -40,16 +40,8 @@ def deploy_change():
         awx_api_client = api_client()
         result = push_awx_template(awx_api_client, awx_template_id, change['change_body'])
         set_change_to_pushed(change_id)
-        return(redirect(awx_redirect() + "/#/jobs/playbook/" + str(result['id'])))
-    if "ifName" in change['change_body']:
-        change_body = change['change_body']
-        curr_if = get_interface_by_name(change['device_id'], change_body['ifName'])[0]
-    change_list = []
-    for key in change['change_body']:
-        if key not in curr_if or curr_if[key] != change['change_body'][key]:
-            change_list.append({"key": key, "change": True, "prior": curr_if[key], "new": change['change_body'][key]})
-    
-    return render_template("deploy/change.html", change=change, change_list=change_list)
+        return(redirect(awx_redirect() + "/#/jobs/playbook/" + str(result['id'])))  
+    return render_template("deploy/change.html", change=change)
 
 @deploy_page.route("/templates")
 @login_required

@@ -91,6 +91,9 @@ def update_interface():
     """
     device_id = request.args.get('device_id', default='')
     interface_id = request.args.get('interface_id', default='')
+    prevAlias = request.args.get('prevAlias', default='')
+    prevVlan = request.args.get('prevVlan', default='')
+    prevAdminStatus = request.args.get('prevAdminStatus', default='')
     description = request.form.get('description', default='')
     vlan = request.form.get('vlan', default='')
     enabled = request.form.get('enabled', default='')
@@ -99,8 +102,9 @@ def update_interface():
     update = {"id": interface_id, "device_id": device_id, "ifAlias": description, "ifVlan": vlan_id, "ifAdminStatus": enabled}
     response = update_interface_db(update)
     template_id =  3
-    change_body = {"ifName": response[0]['ifName'], "ifVlan": response[0]['ifVlan'], "ifAlias": response[0]['ifAlias']}
-    pending_change = {"device_id": device_id, "template_id": template_id, "change_body": change_body}
+    change_body = {"ifName": response[0]['ifName'], "ifVlan": response[0]['ifVlan'], "ifAlias": response[0]['ifAlias'], "ifAdminStatus": response[0]['ifAdminStatus']}
+    previous_values = {"ifName": response[0]['ifName'], "ifVlan": prevVlan, "ifAlias": prevAlias, "ifAdminStatus": prevAdminStatus}
+    pending_change = {"device_id": device_id, "template_id": template_id, "change_body": change_body, "previous_values": previous_values}
     add_to_pending_table(pending_change)
     return redirect(url_for("device.interface", id=interface_id, device_id=device_id, updated=True))
             
