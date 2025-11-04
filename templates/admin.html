@@ -10,6 +10,7 @@
   
   function closeForm() {
      document.getElementById("newDevice").style.display = "none";
+     document.getElementById("deleteDevice").style.display = "none";
   }
 </script>
 <div class="container">
@@ -32,8 +33,8 @@
         <option value="{{device.Device_name}},{{device.Libre_id}},{{device.Device_ip}},{{device.Netbox_id}},{{device.Site}}">{{device.Device_name}} ({{device.Device_ip}}) - Site: {{device.Site}}</option>
         {% endfor %}
       </select>
-      <button type="submit" class="btn" onload="pageSpinner()">Add</button>
-      <button type="button" class="btn" onclick="closeForm()">Cancel</button>
+      <button type="submit" class="btn-confirm" style="vertical-align:middle" onload="pageSpinner()"><span>Add</span></button>
+      <button type="button" class="btn-push" style="vertical-align:middle" onclick="closeForm()"><span>Cancel</span></button>
     </form>
     </center>
   </div>
@@ -48,8 +49,8 @@
         <option value="{{device.id}}">{{device.name}} ({{device.ip}}) - Site: {{device.site}}</option>
         {% endfor %}
       </select>
-      <button type="submit" class="btn" onload="pageSpinner()"">Delete</button>
-      <button type="button" class="btn" onclick="closeForm()">Cancel</button>
+      <button type="submit" class="btn-push" style="vertical-align:middle" onload="pageSpinner()"><span>Delete</span></button>
+      <button type="button" class="btn-confirm" style="vertical-align:middle" onclick="history.back();"><span>Cancel</span></button>
     </form>
     </center>
   </div>

@@ -8,8 +8,8 @@
     <div id="loader"></div>
   </div>
   <center><h3>Audit Log</h3></center>
-  {% if id %}
   <button class="btn-back" onclick="history.back();" style="vertical-align:middle"><span>Go Back</span></button>
+  {% if id %}
   <pre><code>{{ audit.action|tojson_pretty|safe }}</code></pre>
   {% else %}
   <div class="clickable-table">

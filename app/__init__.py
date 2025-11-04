@@ -1,6 +1,7 @@
 import os
 import json
 from datetime import datetime
+from httpx._transports.default import A
 from markupsafe import escape
 from flask import Flask, g, session, render_template, request, redirect#, jsonify
 from app.supabase import get_pretty_name, get_device, get_pending_status, get_template_by_id, user_context_processor, get_devices, get_vlans, load_vlans, get_audit_log
@@ -213,18 +214,19 @@ def admin():
                 return render_template("admin.html", current_devices=devices)
             else:
                 return render_template("403.html")
-        response_dict = session['response']
-        if response_dict:
-            interfaces = []
-            vlans = []
-            for item in response_dict:
-                if "ifName" in item:
-                    interfaces.append(item)
-                elif "vlan_id" in item:
-                    vlans.append(item)
-                else:
-                    deleted_device=item
-            return render_template("deleted-device.html", interfaces=interfaces, vlans=vlans, deleted_device=deleted_device)
+        if "response" in session:
+            response_dict = session['response']
+            if response_dict:
+                interfaces = []
+                vlans = []
+                for item in response_dict:
+                    if "ifName" in item:
+                        interfaces.append(item)
+                    elif "vlan_id" in item:
+                        vlans.append(item)
+                    else:
+                        deleted_device=item
+                return render_template("deleted-device.html", interfaces=interfaces, vlans=vlans, deleted_device=deleted_device)
         return render_template("admin.html")
     except NameError:
         return render_template("admin.html")

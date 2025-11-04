@@ -289,7 +289,7 @@ def add_new_device(name: str, ip: int, libre_id: int, netbox_id: int) -> None:
     audit_action(resp)
     return(resp)
     
-def delete_device_db(device_id: int) -> None:
+def delete_device_db(device_id: int) -> dict:
     """
     Deletes all records of given device ID from interfaces,
     device-vlan join  and devices tables. Action audited.
