@@ -1,6 +1,5 @@
 import os
 import json
-import git
 from datetime import datetime
 from markupsafe import escape
 from flask import Flask, g, session, render_template, request, redirect#, jsonify
@@ -34,11 +33,6 @@ def to_template_name(value):
     
 def get_device_status(value):
     return(get_pending_status(value))
-    
-def get_git_repo_hash():
-    repo = git.Repo(search_parent_directories=True)
-    sha = repo.head.object.hexsha
-    return(sha[0:7])
 
 # ---------------- Configuration ----------------
 app = Flask(__name__, template_folder="../templates", static_folder="../static")
@@ -50,7 +44,6 @@ app.register_blueprint(auth)
 app.register_blueprint(account)
 app.register_blueprint(device_page)
 app.register_blueprint(deploy_page)
-app.jinja_env.globals.update(git_hash=get_git_repo_hash)
 app.jinja_env.filters['tojson_pretty'] = to_pretty_json
 app.jinja_env.filters['todate_pretty'] = to_pretty_date
 app.jinja_env.filters['toname_pretty'] = to_pretty_name
