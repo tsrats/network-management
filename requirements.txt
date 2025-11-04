@@ -8,3 +8,4 @@ cryptography
 requests-oauthlib
 simple-jwt-decode
 pynetbox
+gitpython
