@@ -34,6 +34,23 @@ def to_template_name(value):
 def get_device_status(value):
     return(get_pending_status(value))
 
+def to_4x_output(value):
+    output = ''
+    count = 0
+    while count < len(value):
+        if count < len(value) - 4:
+            output = output + f"{value[count]} - {value[count+1]} - {value[count+2]} - {value[count+3]}\n"
+            count = count + 4
+        else:
+            remainder = len(value) - count
+            if remainder == 3:
+                output = output + f"{value[count]} - {value[count+1]} - {value[count+2]}"
+            elif remainder == 2:
+                output = output + f"{value[count]} - {value[count+1]}"
+            else:
+                output = output + f"{value[count]}"
+            count = count + remainder
+    return output
 # ---------------- Configuration ----------------
 app = Flask(__name__, template_folder="../templates", static_folder="../static")
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "")
@@ -50,6 +67,7 @@ app.jinja_env.filters['toname_pretty'] = to_pretty_name
 app.jinja_env.filters['todevice_name'] = to_device_name
 app.jinja_env.filters['totemplate_name'] = to_template_name
 app.jinja_env.filters['getdevice_status'] = get_device_status
+app.jinja_env.filters['to4x_output'] = to_4x_output
 
 @app.context_processor
 def inject_now():

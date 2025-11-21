@@ -142,6 +142,23 @@ def device_vlans():
     vlans_missing = get_vlans_not_on_device(device_id, site[0]['site'])
     return render_template("device/vlans.html", device=device[0], vlans=vlans[0]['vlans'], vlans_missing=vlans_missing)
     
+@device_page.route("/vlans-realtime")
+@login_required
+@token_required
+@supa_auth_required
+def vlans_realtime():
+    """
+    Return information for all vlans on the device as
+    they currently are, using RADkit.
+    """
+    device_id = request.args.get('device_id', default='')
+    device = get_device(device_id)
+    result = exec("sh vlan", device[0]['name'])
+    if result:
+        return render_template("device/vlans-realtime.html", device=device[0], vlans=result['vlans'])
+    else:
+        return render_template("404.html")
+    
 @device_page.route("/add-vlans", methods=["POST"])
 @login_required
 @token_required

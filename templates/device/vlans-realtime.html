@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+
+{% block title %}{{device.name}} Current VLANs{% endblock %}
+
+{% block content %}
+<h2><center>Current VLAN Status</center></h2>
+  <center><form action="{{ url_for('device.run_load_vlans', libre_device_id=device['libre_device_id'], device_id=device['id']) }}" onsubmit="let x = document.getElementById('splash'); x.style.display = 'block';"  method="post">
+    <button type="submit" class="btn-device" style="vertical-align:middle"><span>Sync to Database</span></button>
+  </form><br  /></center>
+<div class="container">
+  <input type="text" id="searchInput" onkeyup="tableSearch()" placeholder="Filter vlans by any column...">
+  <div class="table">
+    <table id="theTable">
+      <thead>
+        <tr>
+          <th>VLAN ID</th>
+          <th>Name</th>
+          <th>Shutdown</th>
+          <th>State</th>
+          <th>Interfaces</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for vlan, values in vlans.items() %}
+        <tr>
+          <td><pre>{{ vlan }}</pre></td>
+          <td><pre>{{ values.name }}</pre></td>
+          <td><pre>{{ values.shutdown}}</pre></td>
+          <td><pre>{{ values.state }}</pre></td>
+          <td><pre>{{ values.interfaces|to4x_output() }}</pre></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
