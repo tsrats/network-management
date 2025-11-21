@@ -4,7 +4,13 @@
 
 {% block content %}
 <h2><center>Interfaces</center></h2>
+<div class="form">
+  <center><button type="submit" class="btn-discard" style="vertical-align:middle" onclick="let x = document.getElementById('splash'); x.style.display = 'block'; window.location.href = '{{ url_for('device.interfaces_realtime', device_id=device['id']) }}';");"><span>Realtime Config</span></button></center>
+</div>
 <div class="container">
+  <div id="splash" onload="pageSpinner()" style="display: none; margin:0;">
+    <div id="loader"></div>
+  </div>
   <input type="text" id="searchInput" onkeyup="tableSearch()" placeholder="Filter interfaces by any column...">
   <div class="clickable-table">
     <table id="theTable">

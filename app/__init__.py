@@ -1,7 +1,6 @@
 import os
 import json
 from datetime import datetime
-from httpx._transports.default import A
 from markupsafe import escape
 from flask import Flask, g, session, render_template, request, redirect#, jsonify
 from app.supabase import get_pretty_name, get_device, get_pending_status, get_template_by_id, user_context_processor, get_devices, get_vlans, load_vlans, get_audit_log
@@ -74,7 +73,7 @@ def denied():
     Page displayed when SSO fails (i.e. not in proper group)
     """
     return render_template("unauthorized.html")
-        
+
 @app.route("/docs")
 @login_required
 def docs():

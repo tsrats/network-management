@@ -5,6 +5,7 @@ from app.decorators import login_required, token_required, supa_auth_required
 from app.awx import awx_redirect, api_client, get_awx_device, get_awx_device_id
 from app.netbox import netbox_redirect
 from app.librenms import update_device_interfaces, update_device_vlans, libre_redirect
+from app.radkit import exec
 
 device_page = Blueprint("device", __name__, url_prefix="/device")
 device_page.context_processor(user_context_processor)
@@ -81,6 +82,23 @@ def interface():
     else:
         return render_template("device/interface.html", device=device[0], vlans=vlans[0]['vlans'],interface=interface[0], updated=updated)
 
+@device_page.route("/interfaces-realtime")
+@login_required
+@token_required
+@supa_auth_required
+def interfaces_realtime():
+    """
+    Return information for all interfaces on the device as
+    they currently are, using RADkit.
+    """
+    device_id = request.args.get('device_id', default='')
+    device = get_device(device_id)
+    result = exec("sh int status", device[0]['name'])
+    if result:
+        return render_template("device/interfaces-realtime.html", device=device[0], interfaces=result['interfaces'])
+    else:
+        return render_template("404.html")
+  
 @device_page.route("/update-interface", methods=["POST"])
 @login_required
 @token_required
