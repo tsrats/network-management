@@ -7,6 +7,10 @@ username = os.environ.get("RADKIT_USER", "")
 password = os.environ.get("RADKIT_PASSWORD")
 
 def exec(command: str, device: str) -> dict:
+    """
+    Use RADkit service to exec given command on given
+    device. Strip off domain name if given.
+    """
     if device[-3:] == "edu":
         device = device.split(".")[0]
     try:
