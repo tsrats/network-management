@@ -1,0 +1,10 @@
+{% extends "layout.html" %}
+
+{% block title %}Command Output{% endblock %}
+
+{% block content %}
+<div class="container">
+    <button class="btn-back" onclick="history.back();" style="vertical-align:middle"><span>Go Back</span></button>
+    <pre>{{status}}</pre>
+</div>
+{% endblock %}

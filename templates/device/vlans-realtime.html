@@ -9,7 +9,7 @@
   </form><br  /></center>
 <div class="container">
   <input type="text" id="searchInput" onkeyup="tableSearch()" placeholder="Filter vlans by any column...">
-  <div class="table">
+  <div class="clickable-table">
     <table id="theTable">
       <thead>
         <tr>
@@ -23,11 +23,11 @@
       <tbody>
         {% for vlan, values in vlans.items() %}
         <tr>
-          <td><pre>{{ vlan }}</pre></td>
-          <td><pre>{{ values.name }}</pre></td>
-          <td><pre>{{ values.shutdown}}</pre></td>
-          <td><pre>{{ values.state }}</pre></td>
-          <td><pre>{{ values.interfaces|to4x_output() }}</pre></td>
+          <td><a href="{{ url_for('device.vlans_realtime', device_id=device['id'], vlan=vlan) }}"><pre>{{ vlan }}</pre></a></td>
+          <td><a href="{{ url_for('device.vlans_realtime', device_id=device['id'], vlan=vlan) }}"><pre>{{ values.name }}</pre></a></td>
+          <td><a href="{{ url_for('device.vlans_realtime', device_id=device['id'], vlan=vlan) }}"><pre>{{ values.shutdown}}</pre></a></td>
+          <td><a href="{{ url_for('device.vlans_realtime', device_id=device['id'], vlan=vlan) }}"><pre>{{ values.state }}</pre></a></td>
+          <td><a href="{{ url_for('device.vlans_realtime', device_id=device['id'], vlan=vlan) }}"><pre>{{ values.interfaces|to4x_output() }}</pre></a></td>
         </tr>
         {% endfor %}
       </tbody>

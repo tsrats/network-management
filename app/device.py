@@ -1,4 +1,5 @@
 # import json
+from markupsafe import escape
 from flask import Blueprint, session, render_template, request, url_for, redirect#, jsonify
 from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, update_interface_db, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site, delete_device_db, set_device_awx_id, get_vlan, get_vlans_not_on_device, add_vlans_to_device, add_to_pending_table
 from app.decorators import login_required, token_required, supa_auth_required
@@ -93,6 +94,13 @@ def interfaces_realtime():
     """
     device_id = request.args.get('device_id', default='')
     device = get_device(device_id)
+    interface = request.args.get('interface', default='')
+    if interface:
+        status = exec("sh int " + escape(interface), device[0]['name'], parsed=False)
+        if status:
+            return render_template("device/device-command-output.html", device=device[0], interface=interface,status=status)
+        else:
+            return render_template("404.html")
     result = exec("sh int status", device[0]['name'])
     if result:
         return render_template("device/interfaces-realtime.html", device=device[0], interfaces=result['interfaces'])
@@ -153,6 +161,13 @@ def vlans_realtime():
     """
     device_id = request.args.get('device_id', default='')
     device = get_device(device_id)
+    vlan = request.args.get('vlan', default='')
+    if vlan:
+        status = exec("sh mac address-table vlan " + escape(vlan), device[0]['name'], parsed=False)
+        if status:
+            return render_template("device/device-command-output.html", device=device[0], interface=interface,status=status)
+        else:
+            return render_template("404.html")
     result = exec("sh vlan", device[0]['name'])
     if result:
         return render_template("device/vlans-realtime.html", device=device[0], vlans=result['vlans'])

@@ -9,7 +9,7 @@
   </form><br  /></center>
 <div class="container">
   <input type="text" id="searchInput" onkeyup="tableSearch()" placeholder="Filter interfaces by any column...">
-  <div class="table">
+  <div class="clickable-table">
     <table id="theTable">
       <thead>
         <tr>
@@ -22,10 +22,10 @@
       <tbody>
         {% for interface, values in interfaces.items() %}
         <tr>
-          <td>{{ interface }}</td>
-          <td>{{ values.name }}</td>
-          <td>{{ values.vlan}}</td>
-          <td>{{ values.status }}</td>
+          <td><a href="{{ url_for('device.interfaces_realtime', device_id=device['id'], interface=interface) }}"><pre>{{ interface }}</pre></a></td>
+          <td><a href="{{ url_for('device.interfaces_realtime', device_id=device['id'], interface=interface) }}"><pre>{{ values.name }}</pre></a></td>
+          <td><a href="{{ url_for('device.interfaces_realtime', device_id=device['id'], interface=interface) }}"><pre>{{ values.vlan}}</pre></a></td>
+          <td><a href="{{ url_for('device.interfaces_realtime', device_id=device['id'], interface=interface) }}"><pre>{{ values.status }}</pre></a></td>
         </tr>
         {% endfor %}
       </tbody>
