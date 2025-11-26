@@ -96,8 +96,10 @@ def interfaces_realtime():
     device = get_device(device_id)
     interface = request.args.get('interface', default='')
     if interface:
-        status = exec("sh int " + escape(interface), device[0]['name'], parsed=False)
-        if status:
+        int_status = exec("sh int " + escape(interface), device[0]['name'], parsed=False)
+        mac_table = exec("sh mac address-table int " + escape(interface), device[0]['name'], parsed=False)
+        if int_status and mac_table:
+            status = int_status + "\n\n" + mac_table
             return render_template("device/device-command-output.html", device=device[0], interface=interface,status=status)
         else:
             return render_template("404.html")
