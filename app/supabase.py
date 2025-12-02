@@ -3,6 +3,7 @@ import base64
 import uuid
 import inspect
 from flask import g, session
+from postgrest import APIError
 from werkzeug.local import LocalProxy
 from supabase.client import Client, ClientOptions
 from app.flask_storage import FlaskSessionStorage
@@ -42,9 +43,12 @@ def user_context_processor() -> dict:
     try:
         resp = supabase.auth.get_user()
         user = resp.user if resp is not None else None
-        if user:
-            global_pending_changes = bool(get_all_pending_status())
-        else:
+        try:
+            if 'supa_token' in session:
+                global_pending_changes = bool(get_all_pending_status())
+            else:
+                global_pending_changes = False
+        except (APIError):
             global_pending_changes = False
         return dict(user=user, app_name=app_name, global_pending_changes=global_pending_changes)
     except (AuthApiError, AuthRetryableError):
