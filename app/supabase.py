@@ -42,7 +42,10 @@ def user_context_processor() -> dict:
     try:
         resp = supabase.auth.get_user()
         user = resp.user if resp is not None else None
-        global_pending_changes = bool(get_all_pending_status())
+        if user:
+            global_pending_changes = bool(get_all_pending_status())
+        else:
+            global_pending_changes = False
         return dict(user=user, app_name=app_name, global_pending_changes=global_pending_changes)
     except (AuthApiError, AuthRetryableError):
         return dict(user=None, app_name=app_name)
