@@ -40,9 +40,10 @@ def user_context_processor() -> dict:
     if error is returned from supabase.
     """
     try:
-            resp = supabase.auth.get_user()
-            user = resp.user if resp is not None else None
-            return dict(user=user, app_name=app_name)
+        resp = supabase.auth.get_user()
+        user = resp.user if resp is not None else None
+        global_pending_changes = bool(get_all_pending_status())
+        return dict(user=user, app_name=app_name, global_pending_changes=global_pending_changes)
     except (AuthApiError, AuthRetryableError):
         return dict(user=None, app_name=app_name)
         
@@ -216,6 +217,20 @@ def get_pending_status(id: int) -> bool:
     resp = response.data
     return(resp)
 
+def get_all_pending_status() -> bool:
+    """
+    Returns boolean if any device has pending
+    changes or not.
+    """
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("devices_with_pending")
+        .select("*")
+        .execute()
+    )
+    resp = response.data
+    return(resp)
+    
 def get_device_name(id: int) -> int:
     """
     Returns device name which matches AWX

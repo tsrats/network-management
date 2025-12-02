@@ -34,12 +34,6 @@ def to_template_name(value):
 def get_device_status(value):
     return(get_pending_status(value))
     
-def make_p(value):
-    output = ""
-    for item in value:
-        output = output + "<p>" + item + "</p>"
-    return output
-
 def to_4x_output(value):
     output = ''
     count = 0
@@ -74,7 +68,6 @@ app.jinja_env.filters['todevice_name'] = to_device_name
 app.jinja_env.filters['totemplate_name'] = to_template_name
 app.jinja_env.filters['getdevice_status'] = get_device_status
 app.jinja_env.filters['to4x_output'] = to_4x_output
-app.jinja_env.filters['makep_output'] = make_p
 
 @app.context_processor
 def inject_now():

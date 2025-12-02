@@ -1,7 +1,7 @@
 # import json
 from markupsafe import escape
 from flask import Blueprint, session, render_template, request, url_for, redirect#, jsonify
-from app.supabase import user_context_processor, get_device, get_device_interfaces, get_interface, update_interface_db, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site, delete_device_db, set_device_awx_id, get_vlan, get_vlans_not_on_device, add_vlans_to_device, add_to_pending_table
+from app.supabase import get_pending_changes, user_context_processor, get_device, get_device_interfaces, get_interface, get_interface_by_name, update_interface_db, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site, delete_device_db, set_device_awx_id, get_vlan, get_vlans_not_on_device, add_vlans_to_device, add_to_pending_table
 from app.decorators import login_required, token_required, supa_auth_required
 from app.awx import awx_redirect, api_client, get_awx_device, get_awx_device_id
 from app.netbox import netbox_redirect
@@ -132,10 +132,34 @@ def update_interface():
     template_id =  3
     change_body = {"ifName": response[0]['ifName'], "ifVlan": response[0]['ifVlan'], "ifAlias": response[0]['ifAlias'], "ifAdminStatus": response[0]['ifAdminStatus']}
     previous_values = {"ifName": response[0]['ifName'], "ifVlan": prevVlan, "ifAlias": prevAlias, "ifAdminStatus": prevAdminStatus}
-    pending_change = {"device_id": device_id, "template_id": template_id, "change_body": change_body, "previous_values": previous_values}
+    pending_change = {"device_id": device_id, "template_id": template_id, "change_body": change_body, "previous_values": previous_values, "revert_url": "device.revert_interface"}
     add_to_pending_table(pending_change)
     return redirect(url_for("device.interface", id=interface_id, device_id=device_id, updated=True))
-            
+    
+@device_page.route("/revert-interface")
+@login_required
+@token_required
+@supa_auth_required
+def revert_interface():
+    """
+    Revert changes to the interface.
+    """
+    change_id =  request.args.get('change_id', default='')
+    change = get_pending_changes(change_id)[0]
+    if change:
+        device_id = change['device_id']
+        ifName = change['previous_values']['ifName']
+        interface_id = get_interface_by_name(device_id, ifName)
+        ifAlias = change['previous_values']['ifAlias']
+        ifVlan = change['previous_values']['ifVlan']
+        ifAdminStatus = change['previous_values']['ifAdminStatus']
+        update = {"id": interface_id[0]['id'], "device_id": device_id, "ifAlias": ifAlias, "ifVlan": ifVlan, "ifAdminStatus": ifAdminStatus}
+        response = update_interface_db(update)
+        if response:
+            return(redirect(url_for("deploy.deploy_home")))
+        else:
+            return render_template("404.html")
+
 @device_page.route("/vlans")
 @login_required
 @token_required

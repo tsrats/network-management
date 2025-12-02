@@ -3,7 +3,7 @@ from flask import session
 from awxkit import config#, utils
 from awxkit.api import ApiV2, job_templates
 from awxkit.api.resources import resources
-from app.supabase import get_device_awx_id
+from app.supabase import get_device_awx_id, set_change_status
 
 def awx_redirect() -> str:
     """
@@ -89,7 +89,11 @@ def push_awx_template(api_client: ApiV2, template_id: int, vars: dict) -> dict:
     """
     job_template = api_client.job_templates.get(id=template_id).results[0]
     data = {"extra_vars": vars}
-    print(data)
     launch = job_templates.JobTemplate.launch(job_template, data)
     
     return(launch)
+    
+def wait_for_result(change_id: int, launch: dict) -> bool:
+    success = job_templates.JobTemplate.wait_until_status(launch, status='succesful', timeout=1800)
+    if success:
+        set_change_status(change_id, "confirmed")
