@@ -719,7 +719,7 @@ def get_pending_changes(change_id: int = 0, device_id: int = 0, all: bool = Fals
         response = (
             supabase.table("pending_changes")
             .select("*")
-            .order("id")
+            .order("id", desc=True)
             .execute()
         )
     else:
