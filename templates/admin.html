@@ -19,6 +19,7 @@
     <li><a href="{{ url_for('admin', delete_device=1) }}">Delete device (Privileged access needed)</a></li>
     <li><a href="{{ url_for('admin', audit=1) }}">Audit log</a></li>
     <li><a href="{{ url_for('deploy.show_templates') }}">Show all AWX Templates</a></li>
+    <li><a href="{{ url_for('deploy.deploy_home', show_all=1) }}">Show all Changes</a></li>
   </ul>
   <div id="splash" onload="pageSpinner()" style="display: none; margin:0;">
     <div id="loader"></div>

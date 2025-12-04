@@ -48,6 +48,6 @@
   </form><br/>
   <button class="btn-push" style="vertical-align:middle; width:300px;" onclick="window.location.href = '{{ url_for('deploy.deploy_home') }}' ; window.open('{{ url_for('deploy.deploy_change', id=change['id'], push=1)}}','_blank'); "><span>Commit and Push Change</span></button><br/><br/>
   <button class="btn-discard" style="vertical-align:middle; width:300px;" onclick="window.location.href = '{{ url_for('deploy.deploy_change', id=change['id'], discard=1)}}';"); "><span>Revert and Discard Change</span></button>
-  <button class="btn-confirm" style="vertical-align:middle" onclick="window.location.href = '{{ url_for('deploy.deploy_change', id=change['id'], confirmed=1)}}';"); "><span>Confirm Change</span></button>
+  <!-- <button class="btn-confirm" style="vertical-align:middle" onclick="window.location.href = '{{ url_for('deploy.deploy_change', id=change['id'], confirmed=1)}}';"); "><span>Confirm Change</span></button> -->
 </div>
 {% endblock %}

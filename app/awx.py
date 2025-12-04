@@ -1,9 +1,10 @@
 import os
+import threading
 from flask import session
 from awxkit import config#, utils
 from awxkit.api import ApiV2, job_templates
 from awxkit.api.resources import resources
-from app.supabase import get_device_awx_id, set_change_status
+from app.supabase import get_device_awx_id, set_change_status, set_change_status_anon
 
 def awx_redirect() -> str:
     """
@@ -83,17 +84,28 @@ def get_awx_device(api_client: ApiV2, id: int) -> dict:
     else:
         return(device)
         
-def push_awx_template(api_client: ApiV2, template_id: int, vars: dict) -> dict:
+def push_awx_template(api_client: ApiV2, template_id: int, vars: dict, change_id: int) -> int:
     """
     Runs given job template on given device with given variables.
     """
     job_template = api_client.job_templates.get(id=template_id).results[0]
     data = {"extra_vars": vars}
     launch = job_templates.JobTemplate.launch(job_template, data)
-    
-    return(launch)
-    
-def wait_for_result(change_id: int, launch: dict) -> bool:
-    success = job_templates.JobTemplate.wait_until_status(launch, status='succesful', timeout=1800)
+    set_change_status(change_id, "pushed")
+    print("NOTICE: Starting thread to wait for job results for change ID " + str(change_id))
+    args = [change_id, launch]
+    thread = threading.Thread(target=wait_for_result, args=args)
+    thread.start()
+    return(launch['id'])
+
+def wait_for_result(change_id: int, launch: dict) -> None:
+    """
+    Runs in a background thread to determine the results of the job template run.
+    """
+    print("NOTICE: Thread started for job results for change ID " + str(change_id))
+    success = job_templates.JobTemplate.wait_until_status(launch, status='successful', timeout=1800)
     if success:
-        set_change_status(change_id, "confirmed")
+        set_change_status_anon(change_id, "confirmed")
+        print("SUCCESS: Change ID " + str(change_id) + " was successful. Marked confirmed in DB.")
+    else:
+        print("ERROR: Change ID " + str(change_id) + " was NOT successful.")

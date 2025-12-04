@@ -15,8 +15,13 @@ def deploy_home():
     """
     Root page for deploying changes to devices.
     """
-    pending_changes = get_pending_changes()
-    return render_template("deploy/index.html", pending_changes=pending_changes)
+    all = request.args.get('show_all')
+    if all:
+        pending_changes = get_pending_changes(all=True)
+        return render_template("deploy/index.html", pending_changes=pending_changes, all=True)
+    else:
+        pending_changes = get_pending_changes()
+        return render_template("deploy/index.html", pending_changes=pending_changes, auto_refresh=True)
     
 @deploy_page.route("/change")
 @login_required
@@ -46,10 +51,9 @@ def deploy_change():
         awx_template_id = get_awx_template_id(change['template_id'])
         change['change_body']['host'] = hostname
         awx_api_client = api_client()
-        result = push_awx_template(awx_api_client, awx_template_id, change['change_body'])
-        set_change_status(change_id, "pushed")
+        job_id = push_awx_template(awx_api_client, awx_template_id, change['change_body'], change_id)
         # wait_for_result(change_id, result)
-        return(redirect(awx_redirect() + "/#/jobs/playbook/" + str(result['id']) + "/details"))
+        return(redirect(awx_redirect() + "/#/jobs/playbook/" + str(job_id) + "/details"))
     return render_template("deploy/change.html", change=change)
 
 @deploy_page.route("/templates")

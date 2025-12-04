@@ -1,9 +1,16 @@
 {% extends "layout.html" %}
 
+{% block meta %}
+  {% if not all %}<meta http-equiv="refresh" content="5">{% endif %}
+{% endblock %}
+
 {% block title %}Deploy Changes{% endblock %}
 
 {% block content %}
 <h2><center>Deploy Changes</center></h2>
+{% if not all %}
+<center><i>Auto refreshes every 5 seconds</i></center>
+{% endif %}
 <div class="container">
   <div id="splash" onload="pageSpinner()" style="display: none; margin:0;">
       <div id="loader"></div>
@@ -17,6 +24,7 @@
             <th>Device</th>
             <th>Template</th>
             <th>Change</th>
+            <th>Pushed to AWX</th>
           </tr>
         </thead>
         <tbody>
@@ -26,6 +34,7 @@
             <td><a href="{{ url_for('deploy.deploy_change', id=change['id']) }}">{{ change.device_id|todevice_name }}</a></td>
             <td><a href="{{ url_for('deploy.deploy_change', id=change['id']) }}">{{ change.template_id|totemplate_name }}</a></td>
             <td><a href="{{ url_for('deploy.deploy_change', id=change['id']) }}">{{ change.change_body|tojson_pretty }}</a></td>
+            <td><a href="{{ url_for('deploy.deploy_change', id=change['id']) }}">{{ change.pushed }}</a></td>
           </tr>
           {% endfor %}
         </tbody>

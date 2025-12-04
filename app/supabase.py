@@ -5,6 +5,7 @@ import inspect
 from flask import g, session
 from postgrest import APIError
 from werkzeug.local import LocalProxy
+from supabase import create_client
 from supabase.client import Client, ClientOptions
 from app.flask_storage import FlaskSessionStorage
 from gotrue.errors import AuthApiError, AuthRetryableError
@@ -693,7 +694,7 @@ def load_templates_db(templates: dict) -> None:
     audit_action(audit_log)
     return(response)
         
-def get_pending_changes(change_id: int = 0, device_id: int = 0) -> dict:
+def get_pending_changes(change_id: int = 0, device_id: int = 0, all: bool = False) -> dict:
     """
     Returns pending changes from pending_changes
     table, filted by optional device id if given.
@@ -711,6 +712,13 @@ def get_pending_changes(change_id: int = 0, device_id: int = 0) -> dict:
             supabase.table("pending_changes")
             .select("*")
             .match({"device_id": device_id, "confirmed": False, "discarded": False})
+            .order("id")
+            .execute()
+        )
+    elif all:
+        response = (
+            supabase.table("pending_changes")
+            .select("*")
             .order("id")
             .execute()
         )
@@ -755,7 +763,8 @@ def get_awx_template_id(id: int) -> int:
     
 def set_change_status(id: int, status: str) -> None:
     """
-    Sets given change id to discarded. Action audited.
+    Sets given change id's status to True for given status.
+    Action audited.
     """
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
@@ -767,4 +776,24 @@ def set_change_status(id: int, status: str) -> None:
     resp = response.data
     resp[0]['status_changed'] = status
     audit_action(resp)
+    return(resp)
+    
+def set_change_status_anon(id: int, status: str) -> None:
+    """
+    Sets given change id's status to True for given status.
+    Done as anon user in separate thread and not audited. 
+    """
+    url = os.environ.get("SUPABASE_URL", "")
+    key = os.environ.get("SUPABASE_KEY", "")
+    supabase: Client = create_client(url, key)
+    response = (
+        supabase.table("pending_changes")
+        .update({status: True})
+        .eq("id", id)
+        .execute()
+    )
+    resp = response.data
+    # print("DEBUG: " + str(resp))
+    # resp[0]['status_changed'] = status
+    # audit_action(resp)
     return(resp)
