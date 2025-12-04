@@ -53,7 +53,7 @@ def deploy_change():
         awx_api_client = api_client()
         job_id = push_awx_template(awx_api_client, awx_template_id, change['change_body'], change_id)
         # wait_for_result(change_id, result)
-        return(redirect(awx_redirect() + "/#/jobs/playbook/" + str(job_id) + "/details"))
+        return(redirect(awx_redirect() + "/ui_next/jobs/playbook/" + str(job_id) + "/details"))
     return render_template("deploy/change.html", change=change)
 
 @deploy_page.route("/templates")
