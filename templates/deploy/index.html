@@ -25,6 +25,9 @@
             <th>Template</th>
             <th>Change</th>
             <th>Pushed to AWX</th>
+            {% if all %}
+            <th>Discarded</th>
+            {% endif %}
           </tr>
         </thead>
         <tbody>
@@ -35,6 +38,9 @@
             <td><a href="{{ url_for('deploy.deploy_change', id=change['id']) }}">{{ change.template_id|totemplate_name }}</a></td>
             <td><a href="{{ url_for('deploy.deploy_change', id=change['id']) }}">{{ change.change_body|tojson_pretty }}</a></td>
             <td><a href="{{ url_for('deploy.deploy_change', id=change['id']) }}">{{ change.pushed }}</a></td>
+            {% if all %}
+            <td><a href="{{ url_for('deploy.deploy_change', id=change['id']) }}">{{ change.discarded }}</a></td>
+            {% endif %}
           </tr>
           {% endfor %}
         </tbody>
