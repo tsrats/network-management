@@ -47,6 +47,8 @@ def deploy_change():
     change = get_pending_changes(change_id=change_id)[0]
     push = request.args.get('push')
     if push:
+        if change['discarded']:
+            return render_template("404.html")
         hostname = get_device_name(change['device_id'])
         awx_template_id = get_awx_template_id(change['template_id'])
         change['change_body']['host'] = hostname
