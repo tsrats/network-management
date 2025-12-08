@@ -4,10 +4,20 @@
   {% if not all %}<meta http-equiv="refresh" content="5">{% endif %}
 {% endblock %}
 
-{% block title %}Deploy Changes{% endblock %}
+{% block title %}
+{% if all %}
+Prior Changes
+{% else %}
+Deploy Changes
+{% endif %}
+{% endblock %}
 
 {% block content %}
+{% if all %}
+<h2><center>Prior Changes</center></h2>
+{% else %}
 <h2><center>Deploy Changes</center></h2>
+{% endif %}
 {% if not all %}
 <center><i>Auto refreshes every 5 seconds</i></center>
 {% endif %}
@@ -24,9 +34,11 @@
             <th>Device</th>
             <th>Template</th>
             <th>Change</th>
-            <th>Pushed to AWX</th>
             {% if all %}
+            <th>Successfully Changed</th>
             <th>Discarded</th>
+            {% else %}
+            <th>Pushed to AWX</th>
             {% endif %}
           </tr>
         </thead>
@@ -37,9 +49,11 @@
             <td><a href="{{ url_for('deploy.deploy_change', id=change['id']) }}">{{ change.device_id|todevice_name }}</a></td>
             <td><a href="{{ url_for('deploy.deploy_change', id=change['id']) }}">{{ change.template_id|totemplate_name }}</a></td>
             <td><a href="{{ url_for('deploy.deploy_change', id=change['id']) }}">{{ change.change_body|tojson_pretty }}</a></td>
-            <td><a href="{{ url_for('deploy.deploy_change', id=change['id']) }}">{{ change.pushed }}</a></td>
             {% if all %}
+            <td><a href="{{ url_for('deploy.deploy_change', id=change['id']) }}">{{ change.confirmed }}
             <td><a href="{{ url_for('deploy.deploy_change', id=change['id']) }}">{{ change.discarded }}</a></td>
+            {% else %}
+            <td><a href="{{ url_for('deploy.deploy_change', id=change['id']) }}">{{ change.pushed }}</a></td>
             {% endif %}
           </tr>
           {% endfor %}
