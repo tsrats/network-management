@@ -2,6 +2,7 @@
   "editor.default_syntax" : "python",
   "python.analysis.typeCheckingMode" : "off",
   "python.pythonPath" : "\/Users\/tsrats\/Developer\/network-management\/.venv\/bin\/python",
+  "workspace.name" : "network-management",
   "workspace.preview_type" : "custom",
   "workspace.preview_url" : "http:\/\/127.0.0.1:5000"
 }
