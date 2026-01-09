@@ -75,7 +75,7 @@ def awx_callback():
     response_url = base_url + path # make a url based on the app actual url and not what its running on
     awx = OAuth2Session(client_id, redirect_uri=redirect_uri, state=session['oauth_state'])
     response = awx.fetch_token(token_url, client_secret=client_secret,
-        authorization_response=response_url)
+        authorization_response=response_url, include_client_id=True)
     # At this point you can fetch protected resources but lets save
     # the token and show how this is done from a persisted token
     # in /profile.
