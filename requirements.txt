@@ -11,3 +11,4 @@ pynetbox
 cisco-radkit-client==1.9.0
 cisco-radkit-common==1.9.0
 cisco-radkit-genie
+gunicorn==23.0.0

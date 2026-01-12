@@ -1,0 +1,18 @@
+FROM python:3.13-slim-trixie
+
+WORKDIR /python-docker
+
+RUN apt update && apt install -y curl wget
+
+COPY requirements.txt requirements.txt
+RUN pip3 install -r requirements.txt
+
+COPY ./app ./app
+COPY ./static ./static
+COPY ./templates ./templates
+
+# Expose the port the app runs on
+EXPOSE 8000
+
+# Start gunicorn with a 2 workers
+CMD ["gunicorn", "-w", "2", "-b", "0.0.0.0:8000", "app:app"]
