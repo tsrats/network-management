@@ -1,6 +1,6 @@
 #vars
 REGISTRY ?= "dev-harbor.khoury.northeastern.edu/nm/network-management"
-VERSION ?= "1.1"
+VERSION ?= ""
 
 .PHONY: help build release
 
@@ -9,8 +9,12 @@ help:
 	@echo "build"
 	@echo "push"
 	@echo "all"
+	@echo ""
+	@echo "Requires VERSION=x.x"
+	@echo ""
+	@echo "Example: make all VERSION=1.0"
     
-.DEFAULT_GOAL := all
+.DEFAULT_GOAL := help
 
 build:
 	@docker buildx build --platform "linux/amd64" --tag ${REGISTRY}:${VERSION} --file Dockerfile.prod .
