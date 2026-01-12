@@ -44,7 +44,11 @@ def get_new_devices_by_group(group: str) -> dict:
                 site = "Default"
             else:
                 site = netbox_info['site']['name']
-            devices.append({"Libre_id": d['device_id'], "Device_name": d['sysName'], "Device_ip": d['ip'], "Netbox_id": netbox_info['id'], "Site": site})
+            device_name = d['sysName']
+            # strip off domain if it exists to match AWX hostnames
+            if device_name[-3:] == "edu":
+                device_name = device_name.split(".")[0]
+            devices.append({"Libre_id": d['device_id'], "Device_name": device_name, "Device_ip": d['ip'], "Netbox_id": netbox_info['id'], "Site": site})
 
     return(devices)
 
