@@ -21,20 +21,18 @@
       <thead>
         <tr>
           <th>Device</th>
-          <th>Interface</th>
           <th>Description</th>
-          <th>Edit</th>
-          <th>Status</th>
+          <th>Edit Interface</th>
+          <th>Current Status</th>
         </tr>
       </thead>
       <tbody>
         {% for result in results %}
         <tr>
           <td>{{ result.device_id|getdevice_name }}</td>
-          <td>{{ result.ifName }}</td>
           <td>{{ result.ifAlias }}</td>
-          <td><a href="{{ url_for('device.interface', device_id=result['device_id'], id=result['id']) }}">Edit</a></td>
-          <td><a href="{{ url_for('device.interfaces_realtime', device_id=result['device_id'], interface=result['ifName']) }}">Status</a></td>
+          <td><a href="{{ url_for('device.interface', device_id=result['device_id'], id=result['id']) }}">{{ result.ifName }}</a></td>
+          <td><a href="{{ url_for('device.interfaces_realtime', device_id=result['device_id'], interface=result['ifName']) }}">{{ result.ifAdminStatus|toadmin_pretty }}</a></td>
         </tr>
         {% endfor %}
       </tbody>

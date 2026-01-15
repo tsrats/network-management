@@ -37,6 +37,9 @@ def get_device_status(value):
 def get_device_name(value):
     return(get_device(value)[0]['name'])
     
+def to_pretty_admin(value):
+  return("Enabled" if value else "Disabled")
+    
 def to_4x_output(value):
     output = ''
     count = 0
@@ -67,6 +70,7 @@ app.register_blueprint(deploy_page)
 app.jinja_env.filters['tojson_pretty'] = to_pretty_json
 app.jinja_env.filters['todate_pretty'] = to_pretty_date
 app.jinja_env.filters['toname_pretty'] = to_pretty_name
+app.jinja_env.filters['toadmin_pretty'] = to_pretty_admin
 app.jinja_env.filters['todevice_name'] = to_device_name
 app.jinja_env.filters['totemplate_name'] = to_template_name
 app.jinja_env.filters['getdevice_status'] = get_device_status
@@ -161,7 +165,7 @@ def vlan_on_netbox():
     url = netbox_redirect()
     return redirect(url + "/ipam/vlans/" + netbox_id)
     
-@app.route("/port-query", methods=["POST"])
+@app.route("/port-query", methods=["GET", "POST"])
 @login_required
 @token_required
 @supa_auth_required
@@ -175,8 +179,9 @@ def port_query():
         if request.form.get('pq'):
             portQuery = request.form.get('pq')
             response = search_by_interface_description(portQuery)
-            print(response)
             return render_template("port-query.html", search=portQuery, results=response)
+        else:
+            return render_template("index.html")
     except NameError:
         return render_template("index.html")
 

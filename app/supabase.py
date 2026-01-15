@@ -807,7 +807,7 @@ def search_by_interface_description(ifAlias: str) -> dict:
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("interfaces")
-        .select("id, device_id, ifName, ifAlias")
+        .select("id, device_id, ifName, ifAlias, ifAdminStatus")
         .ilike("ifAlias", f"%{ifAlias}%")
         .execute()
     )
