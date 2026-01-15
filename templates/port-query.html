@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+
+{% block title %}Port Query{% endblock %}
+
+{% block content %}
+{% if results %}
+<h2><center>Search Results for {{search}}</center></h2>
+<div class="container">
+  <div id="splash" onload="pageSpinner()" style="display: none; margin:0;">
+    <div id="loader"></div>
+  </div>
+  <div>
+    <table style="width: 100%">
+      <!-- <colgroup>
+         <col span="1" style="width: 40%;">
+         <col span="1" style="width: 15%;">
+         <col span="1" style="width: 25%;">
+         <col span="1" style="width: 10%;">
+         <col span="1" style="width: 10%;">
+      </colgroup> -->
+      <thead>
+        <tr>
+          <th>Device</th>
+          <th>Interface</th>
+          <th>Description</th>
+          <th>Edit</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for result in results %}
+        <tr>
+          <td>{{ result.device_id|getdevice_name }}</td>
+          <td>{{ result.ifName }}</td>
+          <td>{{ result.ifAlias }}</td>
+          <td><a href="{{ url_for('device.interface', device_id=result['device_id'], id=result['id']) }}">Edit</a></td>
+          <td><a href="{{ url_for('device.interfaces_realtime', device_id=result['device_id'], interface=result['ifName']) }}">Status</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div><br />
+</div>
+{% else %}
+<h2><center>Port Query</center></h2>
+<div class="container">
+    <center><h3>No results found!</h3></center>
+</div>
+{% endif %}
+{% endblock %}

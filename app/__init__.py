@@ -3,7 +3,7 @@ import json
 from datetime import datetime
 from markupsafe import escape
 from flask import Flask, g, session, render_template, request, redirect#, jsonify
-from app.supabase import get_pretty_name, get_device, get_pending_status, get_template_by_id, user_context_processor, get_devices, get_vlans, load_vlans, get_audit_log
+from app.supabase import get_pretty_name, get_device, get_pending_status, get_template_by_id, user_context_processor, get_devices, get_vlans, load_vlans, get_audit_log, search_by_interface_description
 from app.decorators import login_required, token_required, supa_auth_required
 from app.librenms import get_port_by_mac, get_port_by_ip, libre_redirect, get_new_devices_by_group
 from app.netbox import nb_client, netbox_redirect, get_all_vlans
@@ -33,6 +33,9 @@ def to_template_name(value):
     
 def get_device_status(value):
     return(get_pending_status(value))
+    
+def get_device_name(value):
+    return(get_device(value)[0]['name'])
     
 def to_4x_output(value):
     output = ''
@@ -67,6 +70,7 @@ app.jinja_env.filters['toname_pretty'] = to_pretty_name
 app.jinja_env.filters['todevice_name'] = to_device_name
 app.jinja_env.filters['totemplate_name'] = to_template_name
 app.jinja_env.filters['getdevice_status'] = get_device_status
+app.jinja_env.filters['getdevice_name'] = get_device_name
 app.jinja_env.filters['to4x_output'] = to_4x_output
 
 @app.context_processor
@@ -156,6 +160,25 @@ def vlan_on_netbox():
     netbox_id = request.args.get('netbox_id')
     url = netbox_redirect()
     return redirect(url + "/ipam/vlans/" + netbox_id)
+    
+@app.route("/port-query", methods=["POST"])
+@login_required
+@token_required
+@supa_auth_required
+def port_query():
+    """
+    Allows for searching the DB for a port description
+    and then configuring or showing the status of all 
+    ports that match across all devices.
+    """
+    try:
+        if request.form.get('pq'):
+            portQuery = request.form.get('pq')
+            response = search_by_interface_description(portQuery)
+            print(response)
+            return render_template("port-query.html", search=portQuery, results=response)
+    except NameError:
+        return render_template("index.html")
 
 @app.route("/port-search", methods=["GET", "POST"])
 @login_required

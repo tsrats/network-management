@@ -101,11 +101,28 @@ a:hover, a:focus {
 }
 
 footer {
-    flex-shrink: 0;
+    flex-shrink: 1;
+    flex-wrap: nowrap;
     background: var(--primary);
     color: var(--text-hd);
     padding: 1rem 0;
     text-align: center;
+    justify-content: center;
+    align-items: center;
+    flex-direction: row;
+    display: flex;
+}
+
+footer form {
+  display: flex; 
+  align-items: center;
+  /* margin-inline: center;       /* centers it */
+  /* display: grid; */
+  gap: 1rem;
+}
+
+footer input {
+  max-width: 150px;          /* or 80vw, 1000px, whatever you like */ 
 }
 
 /* ==============================

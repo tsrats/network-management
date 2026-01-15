@@ -49,7 +49,10 @@
     {% block header %}{% endblock %}
     {% block body %}{% endblock %}
     <footer class="footer">
-      <a href="{{ url_for('index') }}">&copy; {{ now.year }} Khoury IT</a> - Not Hostbase &#8482;
+      <form action="{{ url_for('port_query') }}" class="form-container" method="POST">
+        <input name="pq" type="text" size="25" placeholder="Port Query">
+        <a href="{{ url_for('index') }}">&copy; {{ now.year }} Khoury IT</a> 
+      </form>
     </footer>
   </body>
 </html>

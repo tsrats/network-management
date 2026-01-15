@@ -7,6 +7,8 @@
   {% if updated %}
   <button class="btn-back" style="vertical-align:middle" onclick="window.location.href = '{{ url_for('device.interfaces', device_id=device['id']) }}';"); "><span>Updated!</span></button>
   <!-- <a href="{{ url_for('device.interfaces', device_id=device['id']) }}"><button class="btn btn-success">Updated! Return to interfaces.</button></a> -->
+  {% else %}
+  <button class="btn-back" onclick="history.back();" style="vertical-align:middle"><span>Go Back</span></button>
   {% endif %}
   <div class="form" id="updateInt">
     <form action="{{ url_for('device.update_interface', device_id=device['id'], interface_id=interface['id'], prevAlias=interface['ifAlias'], prevVlan=interface['ifVlan'], prevAdminStatus=interface['ifAdminStatus']) }}" class="form-container" method="POST">

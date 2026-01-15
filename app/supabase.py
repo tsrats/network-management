@@ -797,3 +797,18 @@ def set_change_status_anon(id: int, status: str) -> None:
     # resp[0]['status_changed'] = status
     # audit_action(resp)
     return(resp)
+    
+def search_by_interface_description(ifAlias: str) -> dict:
+    """
+    Searches the interfaces table for all instances of the given
+    string, case insensitive, and returns back a dict of the device
+    name, device id, interface name, interface id, and the ifAlias
+    """
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("interfaces")
+        .select("id, device_id, ifName, ifAlias")
+        .ilike("ifAlias", f"%{ifAlias}%")
+        .execute()
+    )
+    return(response.data)
