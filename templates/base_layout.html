@@ -19,7 +19,11 @@
           document.getElementById("loader").style.display = "none";
         }
         
-
+        window.addEventListener("pageshow", (event) => {
+          if (event.persisted) {
+            document.getElementById('splash').style.display='none';
+        }});
+        
         function tableSearch() {
           // Declare variables
           var input, filter, table, tr, td, i, txtValue;

@@ -14,16 +14,17 @@
       <!-- <colgroup>
          <col span="1" style="width: 40%;">
          <col span="1" style="width: 15%;">
+         <col span="1" style="width: 15%;">
+         <col span="1" style="width: 10%;">
          <col span="1" style="width: 25%;">
-         <col span="1" style="width: 10%;">
-         <col span="1" style="width: 10%;">
       </colgroup> -->
       <thead>
         <tr>
           <th>Device</th>
           <th>Description</th>
+          <th>Admin Status</th>
           <th>Edit Interface</th>
-          <th>Current Status</th>
+          <th>Query</th>
         </tr>
       </thead>
       <tbody>
@@ -31,8 +32,9 @@
         <tr>
           <td>{{ result.device_id|getdevice_name }}</td>
           <td>{{ result.ifAlias }}</td>
-          <td><a href="{{ url_for('device.interface', device_id=result['device_id'], id=result['id']) }}">{{ result.ifName }}</a></td>
-          <td><a href="{{ url_for('device.interfaces_realtime', device_id=result['device_id'], interface=result['ifName']) }}">{{ result.ifAdminStatus|toadmin_pretty }}</a></td>
+          <td>{{ result.ifAdminStatus|toadmin_pretty }}</td>
+          <td style="text-align:center;"><button class="btn-device" style="vertical-align:middle;" href="{{ url_for('device.interface', device_id=result['device_id'], id=result['id']) }}">{{ result.ifName }}</td>
+          <td style="text-align:center;"><button class="btn-device" style="vertical-align:middle;" onclick="let x = document.getElementById('splash'); x.style.display = 'block';"  href="{{ url_for('device.interfaces_realtime', device_id=result['device_id'], interface=result['ifName']) }}">Live  Status</td>
         </tr>
         {% endfor %}
       </tbody>
