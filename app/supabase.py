@@ -657,7 +657,7 @@ def get_template_by_awx_id(id: int) -> dict:
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("templates")
-        .select("*")
+        .select("*, funcs_using_templates(name)")
         .match({"awx_id": id})
         .execute()
     )
@@ -680,14 +680,14 @@ def load_templates_db(templates: dict) -> None:
         if not result.data:
             response = (
                 supabase.table("templates")
-                .insert({"awx_id": template['id'], "name": template['name']})
+                .insert({"awx_id": template['id'], "name": template['name'], "awx_description": template['description']})
                 .execute()
             )
             audit_log.append(response.data[0])
         else:
             response = (
                 supabase.table("templates")
-                .upsert({"id": result.data[0]['id'], "awx_id": template['id'], "name": template['name']})
+                .upsert({"id": result.data[0]['id'], "awx_id": template['id'], "name": template['name'], "awx_description": template['description']})
                 .execute()
             )
             audit_log.append(response.data[0])
@@ -812,3 +812,46 @@ def search_by_interface_description(ifAlias: str) -> dict:
         .execute()
     )
     return(response.data)
+    
+def get_functions_using_templates() -> list:
+    """
+    Returns a list of all the functions the app has which require
+    AWX templates to operate.
+    """
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("funcs_using_templates")
+        .select("*")
+        .order("name", desc=False)
+        .execute()
+    )
+    return(response.data)
+    
+def link_template_to_function(template_id: int, function: str) -> bool:
+    """
+    Links an AWX template to an application function so that the 
+    function knows which AWX template to call
+    """
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("funcs_using_templates")
+        .update({"awx_template_id": template_id})
+        .eq("name", function)
+        .execute()
+    )
+    resp = response.data
+    audit_action(resp)
+    return(resp)
+    
+def get_template_id_by_func(func_name: str) -> int:
+    """
+    Return a local template ID to be used for the given function name
+    """
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("funcs_using_templates")
+        .select("awx_template_id")
+        .eq("name", func_name)
+        .execute()
+    )
+    return(response.data[0]['awx_template_id'])

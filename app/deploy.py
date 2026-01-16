@@ -1,6 +1,6 @@
 import os
 from flask import Blueprint, render_template, request, redirect, url_for#, session
-from app.supabase import get_pending_changes, set_change_status, get_template_by_awx_id, user_context_processor, load_templates_db, get_device_name, get_awx_template_id
+from app.supabase import get_pending_changes, set_change_status, get_template_by_awx_id, user_context_processor, load_templates_db, get_device_name, get_awx_template_id, get_functions_using_templates, link_template_to_function
 from app.decorators import login_required, token_required, supa_auth_required
 from app.awx import awx_redirect, api_client, get_awx_templates, push_awx_template#, wait_for_result
 
@@ -68,17 +68,41 @@ def show_templates():
     """
     template_id = request.args.get('template_id')
     if template_id:
-        url = awx_redirect()
-        return redirect(url + '#/templates/job_template/' + str(template_id) + '/jobs')
+        link_request = request.args.get('link')
+        if link_request:
+            awx_info = get_template_by_awx_id(template_id)
+            functions = get_functions_using_templates()
+            return(render_template("template-link.html", template_id=template_id, awx_info=awx_info[0], functions=functions))
+        else:
+            url = awx_redirect()
+            return redirect(url + '#/templates/job_template/' + str(template_id) + '/jobs')
     api_client_connection = api_client()
     project_name = os.environ.get("AWX_PROJECT_NAME", "")
     templates = get_awx_templates(api_client_connection)
     formatted_templates = []
     for template in templates:
         imported = get_template_by_awx_id(template['id'])
-        formatted_templates.append({"name": template['name'], "description": template['description'], "id": template['id'], "imported": "True" if imported else "False"})
+        formatted_templates.append({"name": template['name'], "description": template['description'], "id": template['id'], "imported": "True" if imported else "False", "linked_name": imported[0]['funcs_using_templates'][0] if imported[0]['funcs_using_templates'] else "False"})
     return(render_template("templates.html", project_name=project_name, templates=formatted_templates))
-    
+  
+@deploy_page.route("/link-template", methods=["POST"])
+@login_required
+@token_required
+@supa_auth_required
+def link_template():
+    """
+    Link templates from AWX to a function in DB
+    """
+    id = request.args.get('id')
+    func = request.form.get('func', default='')
+    print(id)
+    print(func)
+    success = link_template_to_function(id, func)
+    if success:
+        return(redirect(url_for("deploy.show_templates")))
+    else:
+        return render_template("404.html")
+  
 @deploy_page.route("/load-templates", methods=["POST"])
 @login_required
 @token_required

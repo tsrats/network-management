@@ -4,11 +4,15 @@
 
 {% block content %}
 <center><h2>AWX templates for {{ project_name }}</h2></center>
+{% if success %}
+<h3><center>Successful linking template to function</center></h3>
+{% else %}
 <h3><center>
   <form action="{{ url_for('deploy.load_templates') }}" onsubmit="let x = document.getElementById('splash'); x.style.display = 'block';"  method="post">
     <input type="submit" value="Import Templates from AWX"> 
   </form>
 </center></h3>
+{% endif %}
 <div class="container">
   <div id="splash" onload="pageSpinner()" style="display: none; margin:0;">
     <div id="loader"></div>
@@ -20,6 +24,7 @@
           <th>Name</th>
           <th>Description</th>
           <th>Imported?</th>
+          <th>Linked Function</th>
         </tr>
       </thead>
       <tbody>
@@ -28,6 +33,11 @@
           <td><a href="{{ url_for('deploy.show_templates', template_id=template.id) }}" target="_blank">{{ template.name }}</a></td>
           <td><a href="{{ url_for('deploy.show_templates', template_id=template.id) }}" target="_blank">{{ template.description }}</a></td>
           <td><a href="{{ url_for('deploy.show_templates', template_id=template.id) }}" target="_blank">{{ template.imported }}</a></td>
+          {% if template.linked_name.name %}
+          <td><a href="{{ url_for('deploy.show_templates', template_id=template.id) }}" target="_blank">{{ template.linked_name.name }}</a></td>
+          {% else %}
+          <td style="text-align:center;"><button class="btn-device" style="vertical-align:middle;" onclick="window.location.href='{{ url_for('deploy.show_templates', template_id=template.id, link=true) }}';">Set</td>
+          {% endif %}
         </tr>
       {% endfor %}
       </tbody>

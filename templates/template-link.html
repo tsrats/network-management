@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+
+{% block title %}Link AWX Template{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form" id="linkTemplate">
+    <form action="{{ url_for('deploy.link_template', id=awx_info['id']) }}" class="form-container" method="POST">
+        <label for="awx_name"><b>AWX Name</b></label>
+        <input name="awx_name" type="text" value="{{ awx_info.name }}" disabled>
+        <label for="awx_desc"><b>AWX Description</b></label>
+        <input name="awx_desc" type="text" value="{{ awx_info.awx_description }}" disabled>
+        <label for="func"><b>App Function</b></label>
+        <select name="func" id="func" size="{{ functions|length }}" style="height: 100%;">
+            {% for function in functions %}
+            {% if function.awx_template_id|int() == awx_info.id|int() %}
+            <option value="{{function.name}}" selected="selected">{{ function.pretty_name }}</option>
+            {% else %}
+            <option value="{{function.name}}">{{ function.pretty_name }}</option>
+            {% endif %}
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn-device" style="vertical-align:middle"><span>Submit</span></button>
+    </form>
+    </div>
+</div>
+{% endblock %}
