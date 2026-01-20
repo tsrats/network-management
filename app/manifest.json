@@ -1,0 +1,18 @@
+{
+    "name": "Network Management",
+    "short_name": "NetworkMgmt",
+    "theme_color": "#13487d",
+    "background_color": "#13487d",
+    "display": "standalone",
+    "start_url": "https://network-management.khoury.northeastern.edu/",
+    "description": "Switch Admin",
+    "orientation": "any",
+    "icons": [
+        {
+            "src": "https://network-management.khoury.northeastern.edu/static/icon.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}
