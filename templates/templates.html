@@ -35,8 +35,10 @@
           <td><a href="{{ url_for('deploy.show_templates', template_id=template.id) }}" target="_blank">{{ template.imported }}</a></td>
           {% if template.linked_name.name %}
           <td><a href="{{ url_for('deploy.show_templates', template_id=template.id) }}" target="_blank">{{ template.linked_name.name }}</a></td>
-          {% else %}
+          {% elif template.imported == "True" %}
           <td style="text-align:center;"><button class="btn-device" style="vertical-align:middle;" onclick="window.location.href='{{ url_for('deploy.show_templates', template_id=template.id, link=true) }}';">Set</td>
+          {% else %}
+          <td><a href="{{ url_for('deploy.show_templates', template_id=template.id) }}" target="_blank">Import templates first</a></td>
           {% endif %}
         </tr>
       {% endfor %}

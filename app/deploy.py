@@ -82,7 +82,14 @@ def show_templates():
     formatted_templates = []
     for template in templates:
         imported = get_template_by_awx_id(template['id'])
-        formatted_templates.append({"name": template['name'], "description": template['description'], "id": template['id'], "imported": "True" if imported else "False", "linked_name": imported[0]['funcs_using_templates'][0] if imported[0]['funcs_using_templates'] else "False"})
+        try: 
+            if imported:
+                linked_name = imported[0]['funcs_using_templates'][0]
+            else: 
+                linked_name = "False"
+        except IndexError:
+            linked_name = "False"
+        formatted_templates.append({"name": template['name'], "description": template['description'], "id": template['id'], "imported": "True" if imported else "False", "linked_name": linked_name})
     return(render_template("templates.html", project_name=project_name, templates=formatted_templates))
   
 @deploy_page.route("/link-template", methods=["POST"])
@@ -95,8 +102,6 @@ def link_template():
     """
     id = request.args.get('id')
     func = request.form.get('func', default='')
-    print(id)
-    print(func)
     success = link_template_to_function(id, func)
     if success:
         return(redirect(url_for("deploy.show_templates")))

@@ -833,6 +833,13 @@ def link_template_to_function(template_id: int, function: str) -> bool:
     function knows which AWX template to call
     """
     supabase.postgrest.auth(token=session['supa_token'])
+    existing = get_template_id_by_func(function)
+    print(existing)
+    if existing:
+        response = (
+            supabase.rpc('set_func_to_null', { "name": existing['name']})
+            .execute()
+        )
     response = (
         supabase.table("funcs_using_templates")
         .update({"awx_template_id": template_id})
@@ -850,8 +857,11 @@ def get_template_id_by_func(func_name: str) -> int:
     supabase.postgrest.auth(token=session['supa_token'])
     response = (
         supabase.table("funcs_using_templates")
-        .select("awx_template_id")
+        .select("awx_template_id", "name")
         .eq("name", func_name)
         .execute()
     )
-    return(response.data[0]['awx_template_id'])
+    if response.data[0]:
+        return(response.data[0])
+    else:
+        return(False)

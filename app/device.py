@@ -129,7 +129,7 @@ def update_interface():
     vlan_id = vlan_dict[0]['vlan_id']
     update = {"id": interface_id, "device_id": device_id, "ifAlias": description, "ifVlan": vlan_id, "ifAdminStatus": enabled}
     response = update_interface_db(update)
-    template_id =  get_template_id_by_func("update_interface")
+    template_id =  get_template_id_by_func("update_interface")['awx_template_id']
     change_body = {"ifName": response[0]['ifName'], "ifVlan": response[0]['ifVlan'], "ifAlias": response[0]['ifAlias'], "ifAdminStatus": response[0]['ifAdminStatus']}
     previous_values = {"ifName": response[0]['ifName'], "ifVlan": prevVlan, "ifAlias": prevAlias, "ifAdminStatus": prevAdminStatus}
     pending_change = {"device_id": device_id, "template_id": template_id, "change_body": change_body, "previous_values": previous_values, "revert_url": "device.revert_interface"}
