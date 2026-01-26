@@ -15,4 +15,4 @@ COPY ./templates ./templates
 EXPOSE 8000
 
 # Start gunicorn with a 2 workers
-CMD ["gunicorn", "-w", "2", "-b", "0.0.0.0:8000", "app:app"]
+CMD ["gunicorn", "--workers", "2", "--threads", "2", "--bind", "0.0.0.0:8000", "app:app"]
