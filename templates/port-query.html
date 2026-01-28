@@ -33,7 +33,7 @@
           <td>{{ result.device_id|getdevice_name }}</td>
           <td>{{ result.ifAlias }}</td>
           <td>{{ result.ifAdminStatus|toadmin_pretty }}</td>
-          <td style="text-align:center;"><button class="btn-device" style="vertical-align:middle;" onclick="window.location.href='{{ url_for('device.interface', device_id=result['device_id'], id=result['id']) }}';">{{ result.ifName }}</td>
+          <td style="text-align:center;"><button class="btn-device" style="vertical-align:middle; width:125px;" onclick="window.location.href='{{ url_for('device.interface', device_id=result['device_id'], id=result['id']) }}';">{{ result.ifName }}</td>
           <td style="text-align:center;"><button class="btn-device" style="vertical-align:middle;" onclick="let x = document.getElementById('splash'); x.style.display = 'block'; window.location.href='{{ url_for('device.interfaces_realtime', device_id=result['device_id'], interface=result['ifName']) }}';">Live  Status</td>
         </tr>
         {% endfor %}
