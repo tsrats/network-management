@@ -5,7 +5,7 @@
 {% block content %}
 <h2><center>Interfaces</center></h2>
 <div class="form">
-  <center><button type="submit" class="btn-discard" style="vertical-align:middle" onclick="let x = document.getElementById('splash'); x.style.display = 'block'; window.location.href = '{{ url_for('device.interfaces_realtime', device_id=device['id']) }}';");"><span>Current Interfaces</span></button></center>
+  <center><button type="submit" class="btn-discard" style="vertical-align:middle" onclick="let x = document.getElementById('splash'); x.style.display = 'block'; window.location.href = '{{ url_for('device.interfaces_realtime', device_id=device['id']) }}';");"><span>See All  Interfaces Live Status</span></button></center>
 </div>
 <div class="container">
   <div id="splash" onload="pageSpinner()" style="display: none; margin:0;">
@@ -21,6 +21,7 @@
           <th>VLAN(s)</th>
           <th>Trunk</th>
           <th>Enabled</th>
+          <th>Live Status</th>
         </tr>
       </thead>
       <tbody>
@@ -31,6 +32,7 @@
           <td><a href="{{ url_for('device.interface', id=interface['id'], device_id=interface['device_id']) }}">{{ interface.ifVlan }}</a></td>
           <td><a href="{{ url_for('device.interface', id=interface['id'], device_id=interface['device_id']) }}">{{ interface.ifTrunk }}</a></td>
           <td><a href="{{ url_for('device.interface', id=interface['id'], device_id=interface['device_id']) }}">{{ interface.ifAdminStatus }}</a></td>
+          <td><button class="btn-device" style="vertical-align:middle;" onclick="let x = document.getElementById('splash'); x.style.display = 'block'; window.location.href='{{ url_for('device.interfaces_realtime', device_id=interface['device_id'], interface=interface.ifName) }}';">Live  Status</td>
         </tr>
         {% endfor %}
       </tbody>
