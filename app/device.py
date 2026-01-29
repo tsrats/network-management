@@ -169,14 +169,16 @@ def search_by_interface():
     device and interface name
     """
     switch =  request.args.get('switch', default='')
+    if switch[-3:] == "edu":
+        switch = switch.split(".")[0]
     port =  request.args.get('port', default='')
     if port.startswith("GigabitEthernet"):
-        port_search = port[len("GigabitEthernet"):]
-    elif port.startswith("Ethernet"):
-        port_search = port[len("Ethernet"):]
-    result = search_by_device_and_port(switch, port_search)
-    if result:
-        return(redirect(url_for("device.interface", id=result[0]['id'], device_id=result[0]['devices']['id'])))
+        port = port[len("GigabitEthernet"):]
+    if port.startswith("Ethernet"):
+        port = port[len("Ethernet"):]
+    port_id,device_id = search_by_device_and_port(switch, port)
+    if port_id:
+        return(redirect(url_for("device.interface", id=port_id, device_id=device_id)))
     else:
         return render_template("404.html")
 

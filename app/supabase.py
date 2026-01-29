@@ -820,15 +820,25 @@ def search_by_device_and_port(switch: str, port: str) -> dict:
     name, device id, interface name, interface id, and the ifAlias
     """
     supabase.postgrest.auth(token=session['supa_token'])
-    response = (
-        supabase.table("interfaces")
-        .select("id, devices(id)")
-        .ilike("ifName", f"%{port}%")
-        .ilike("devices.name", f"%{switch}%")
+    device_id = (
+        supabase.table("devices")
+        .select("id")
+        .eq("name", switch)
         .execute()
     )
-    if response.data:
-        return(response.data)
+    if device_id.data:
+        response = (
+            supabase.table("interfaces")
+            .select("id")
+            .eq("device_id", int(device_id.data[0]['id']))
+            .ilike("ifName", f"%{port}")
+            .not_.ilike("ifName", "ii%")
+            .execute()
+        )
+        if response.data:
+            return(int(response.data[0]['id']), int(device_id.data[0]['id']))
+        else:
+            return(None)
     else:
         return(None)
     
