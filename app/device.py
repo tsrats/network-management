@@ -1,6 +1,6 @@
 from markupsafe import escape
 from flask import Blueprint, session, render_template, request, url_for, redirect#, jsonify
-from app.supabase import get_pending_changes, user_context_processor, get_device, get_device_interfaces, get_interface, get_interface_by_name, update_interface_db, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site, delete_device_db, set_device_awx_id, get_vlan, get_vlans_not_on_device, add_vlans_to_device, add_to_pending_table, get_template_id_by_func, search_by_device_and_port
+from app.supabase import get_pending_changes, user_context_processor, get_device, get_device_interfaces, get_interface, get_interface_by_name, update_interface_db, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site, delete_device_db, set_device_awx_id, get_vlan, get_vlans_not_on_device, add_vlans_to_device, add_to_pending_table, get_template_id_by_func, search_by_device_and_port, search_by_device_and_port_libre
 from app.decorators import login_required, token_required, supa_auth_required
 from app.awx import awx_redirect, api_client, get_awx_device, get_awx_device_id
 from app.netbox import netbox_redirect
@@ -179,6 +179,30 @@ def search_by_interface():
     port_id,device_id = search_by_device_and_port(switch, port)
     if port_id:
         return(redirect(url_for("device.interface", id=port_id, device_id=device_id)))
+    else:
+        return render_template("404.html")
+
+@device_page.route("/interface-on-libre")
+@login_required
+@token_required
+@supa_auth_required
+def interface_on_libre():
+    """
+    Search for device and port results based on 
+    device and interface name
+    """
+    switch =  request.args.get('switch', default='')
+    if switch[-3:] == "edu":
+        switch = switch.split(".")[0]
+    port =  request.args.get('port', default='')
+    if port.startswith("GigabitEthernet"):
+        port = port[len("GigabitEthernet"):]
+    if port.startswith("Ethernet"):
+        port = port[len("Ethernet"):]
+    libre_port_id,libre_device_id = search_by_device_and_port_libre(switch, port)
+    if libre_port_id:
+        url = libre_redirect()
+        return redirect(url + "/device/device=" + str(libre_device_id) + "/tab=port/port=" + str(libre_port_id) + "/")
     else:
         return render_template("404.html")
 

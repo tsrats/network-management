@@ -815,9 +815,8 @@ def search_by_interface_description(ifAlias: str) -> dict:
     
 def search_by_device_and_port(switch: str, port: str) -> dict:
     """
-    Searches the interfaces table for all instances of the given
-    string, case insensitive, and returns back a dict of the device
-    name, device id, interface name, interface id, and the ifAlias
+    Search for the given device name and switch module/port string
+    to return device id and port id.
     """
     supabase.postgrest.auth(token=session['supa_token'])
     device_id = (
@@ -841,6 +840,34 @@ def search_by_device_and_port(switch: str, port: str) -> dict:
             return(None,None)
     else:
         return(None,None)
+        
+def search_by_device_and_port_libre(switch: str, port: str) -> dict:
+        """
+        Search for the given device name and switch module/port string
+        to return device id and port id.
+        """
+        supabase.postgrest.auth(token=session['supa_token'])
+        device_id = (
+            supabase.table("devices")
+            .select("id", "libre_device_id")
+            .eq("name", switch)
+            .execute()
+        )
+        if device_id.data:
+            response = (
+                supabase.table("interfaces")
+                .select("port_id")
+                .eq("device_id", int(device_id.data[0]['id']))
+                .ilike("ifName", f"%{port}")
+                .not_.ilike("ifName", "ii%")
+                .execute()
+            )
+            if response.data:
+                return(int(response.data[0]['port_id']), int(device_id.data[0]['libre_device_id']))
+            else:
+                return(None,None)
+        else:
+            return(None,None)
     
 def get_functions_using_templates() -> list:
     """
