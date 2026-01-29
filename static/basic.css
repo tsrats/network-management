@@ -18,7 +18,7 @@
 :root {
     --primary: #13487d;          /* Dark blue-grey */
     --primary-light: #397dc2;    /* Lighter shade */
-    --links: #13487d;          /* Dark blue-grey */
+    --links: #397dc2;          /* Dark blue-grey */
     --accent: #e74c3c;           /* Red accent for buttons */
     --accent-light: #c0392b;     /* Darker red for hover */
     --nav-bg: #737373
