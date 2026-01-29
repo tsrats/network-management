@@ -11,6 +11,7 @@ from app.auth import auth, validate_user
 from app.account import account
 from app.device import device_page
 from app.deploy import deploy_page
+from app.netdisco import find_node_by_ip, find_node_by_mac
 
 def to_pretty_json(value):
     return json.dumps(value, sort_keys=True,
@@ -196,25 +197,22 @@ def port_search():
     """
     try:
         if request.form.get('IP'):
-            IP = request.form.get('IP')
-            return redirect("/port-search?IP=" + IP)
+            ip = request.form.get('IP')
+            return redirect("/port-search?IP=" + ip)
         if request.args.get('IP'):
-            IP = request.args.get('IP')
-            results,mac = get_port_by_ip(escape(IP))
-            ip = IP
-            if results == 0:
+            ip = request.args.get('IP')
+            device,port,mac,router = find_node_by_ip(escape(ip))
+            if device == 0:
                 return render_template("port-search.html", noresult=True)
         if request.form.get('MAC'):
-            MAC = request.form.get('MAC')
-            return redirect("/port-search?MAC=" + MAC)
+            mac = request.form.get('MAC')
+            return redirect("/port-search?MAC=" + mac)
         if request.args.get('MAC'):
-            MAC = request.args.get('MAC')
-            results = get_port_by_mac(escape(MAC))
-            mac = MAC
-            ip = 0
-            if results == 0:
+            mac = request.args.get('MAC')
+            device,port,ip,router = find_node_by_mac(escape(mac))
+            if device == 0:
                 return render_template("port-search.html", noresult=True)
-        return render_template("port-search.html", results=results, mac=mac, ip=ip)
+        return render_template("port-search.html", mac=mac, ip=ip, switch=device, port=port, router=router)
     except NameError:
         return render_template("port-search.html")
     

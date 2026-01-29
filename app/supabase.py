@@ -813,6 +813,25 @@ def search_by_interface_description(ifAlias: str) -> dict:
     )
     return(response.data)
     
+def search_by_device_and_port(switch: str, port: str) -> dict:
+    """
+    Searches the interfaces table for all instances of the given
+    string, case insensitive, and returns back a dict of the device
+    name, device id, interface name, interface id, and the ifAlias
+    """
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("interfaces")
+        .select("id, devices(id)")
+        .ilike("ifName", f"%{port}%")
+        .ilike("devices.name", f"%{switch}%")
+        .execute()
+    )
+    if response.data:
+        return(response.data)
+    else:
+        return(None)
+    
 def get_functions_using_templates() -> list:
     """
     Returns a list of all the functions the app has which require
