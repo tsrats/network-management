@@ -838,9 +838,9 @@ def search_by_device_and_port(switch: str, port: str) -> dict:
         if response.data:
             return(int(response.data[0]['id']), int(device_id.data[0]['id']))
         else:
-            return(None)
+            return(None,None)
     else:
-        return(None)
+        return(None,None)
     
 def get_functions_using_templates() -> list:
     """
