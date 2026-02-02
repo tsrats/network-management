@@ -1,3 +1,4 @@
+import os
 from markupsafe import escape
 from flask import Blueprint, session, render_template, request, url_for, redirect#, jsonify
 from app.supabase import get_pending_changes, user_context_processor, get_device, get_device_interfaces, get_interface, get_interface_by_name, update_interface_db, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site, delete_device_db, set_device_awx_id, get_vlan, get_vlans_not_on_device, add_vlans_to_device, add_to_pending_table, get_template_id_by_func, search_by_device_and_port, search_by_device_and_port_libre
@@ -172,10 +173,10 @@ def search_by_interface():
     if switch[-3:] == "edu":
         switch = switch.split(".")[0]
     port =  request.args.get('port', default='')
-    if port.startswith("GigabitEthernet"):
-        port = port[len("GigabitEthernet"):]
-    if port.startswith("Ethernet"):
-        port = port[len("Ethernet"):]
+    prefixes = os.environ.get("ND_PORT_PREFIXES", "[]")
+    for prefix in prefixes:
+        if port.startswith(prefix):
+            port = port[len(prefix):]
     port_id,device_id = search_by_device_and_port(switch, port)
     if port_id:
         return(redirect(url_for("device.interface", id=port_id, device_id=device_id)))
@@ -189,16 +190,16 @@ def search_by_interface():
 def interface_on_libre():
     """
     Search for device and port results based on 
-    device and interface name
+    device and interface name in librenms
     """
     switch =  request.args.get('switch', default='')
     if switch[-3:] == "edu":
         switch = switch.split(".")[0]
     port =  request.args.get('port', default='')
-    if port.startswith("GigabitEthernet"):
-        port = port[len("GigabitEthernet"):]
-    if port.startswith("Ethernet"):
-        port = port[len("Ethernet"):]
+    prefixes = os.environ.get("ND_PORT_PREFIXES", "[]")
+    for prefix in prefixes:
+        if port.startswith(prefix):
+            port = port[len(prefix):]
     libre_port_id,libre_device_id = search_by_device_and_port_libre(switch, port)
     if libre_port_id:
         url = libre_redirect()

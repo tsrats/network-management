@@ -6,18 +6,22 @@ username = os.environ.get("ND_USERNAME", "")
 password = os.environ.get("ND_PASSWORD", "")
 
 def login() -> str:
+    """
+    Login to netdisco using read only account from env.
+    """
     r = requests.post(netdisco_url + '/login',
             auth=(username, password),
             headers={'Accept': 'application/json'})
 
     return(r.json()['api_key'])
 
-def find_node_by_ip(ip: str) -> str:
+def find_node_by_ip(ip: str, api_key: str = None) -> str:
     """
     Searches netdisco for the given ip and returns
-    the port and device from the result
+    the port and device from the result.
     """
-    api_key = login()
+    if not api_key:
+        api_key = login()
     r = requests.get(netdisco_url + '/api/v1/search/node',
             headers={'Accept': 'application/json',
                     'Authorization': api_key},
@@ -26,17 +30,18 @@ def find_node_by_ip(ip: str) -> str:
     if 'macs' in r.json():
         mac = r.json()['macs'][0]['mac']
         router = r.json()['macs'][0]['router_name']
-        device,port,x,y = find_node_by_mac(mac)
+        device,port,x,y = find_node_by_mac(mac, api_key)
         return(device, port, mac, router)
     else:
         return(0, "", "", "")
 
-def find_node_by_mac(mac: str) -> str:
+def find_node_by_mac(mac: str, api_key: str = None) -> str:
     """
     Searches netdisco for the given mac and returns
-    the port and device from the result
+    the port and device from the result.
     """
-    api_key = login()
+    if not api_key:
+        api_key = login()
     r = requests.get(netdisco_url + '/api/v1/search/node',
             headers={'Accept': 'application/json',
                     'Authorization': api_key},
