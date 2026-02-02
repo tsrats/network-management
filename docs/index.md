@@ -11,6 +11,7 @@
 - [AWX](awx.md)
 - [LibreNMS](librenms.md)
 - [Netbox](netbox.md)
+- [Netdisco](netdisco.md)
 - [RADkit](radkit.md)
 - [Supabase](supabase.md)
 
