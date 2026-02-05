@@ -7,8 +7,8 @@ from postgrest import APIError
 from werkzeug.local import LocalProxy
 from supabase import create_client
 from supabase.client import Client, ClientOptions
+from supabase_auth.errors import AuthApiError, AuthRetryableError
 from app.flask_storage import FlaskSessionStorage
-from gotrue.errors import AuthApiError, AuthRetryableError
 from cryptography.fernet import Fernet
 
 url = os.environ.get("SUPABASE_URL", "")
