@@ -15,10 +15,12 @@ def validate_user(search_group: str) -> bool:
     claims = supabase.auth.get_claims()
     groups = keycloak_admin.get_user_groups(claims['claims']['user_metadata']['sub'])
     if groups:
-        if any(group["path"] == search_group for group in groups):
+        if any(group["path"] in search_group for group in groups):
             return 1
         else:
             return 0
+    else:
+        return 0
 
 @auth.route("/signin/keycloak")
 def signin():
@@ -48,7 +50,8 @@ def callback():
     if code:
         res = supabase.auth.exchange_code_for_session({"auth_code": code})
     
-    allowed = validate_user("/systems")
+    allowed_groups = os.environ.get("ALLOWED_GROUPS", "")
+    allowed = validate_user(allowed_groups)
     if allowed:
         return redirect(next)
     else:

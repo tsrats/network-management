@@ -255,7 +255,8 @@ def admin():
             return render_template("admin.html", devices=device_list)
         delete_device = request.args.get('delete_device')
         if delete_device:
-            allowed = validate_user("/nm-admin")
+            admin_groups = os.environ.get("ADMIN_GROUPS", "")
+            allowed = validate_user(admin_groups)
             if allowed:
                 devices = get_devices()
                 return render_template("admin.html", current_devices=devices)
