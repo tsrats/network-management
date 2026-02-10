@@ -381,6 +381,19 @@ def lock_unlock_device(id: int) -> None:
     audit_action(response.data)
     return(response)
     
+def get_device_lock_status(id: int) -> bool:
+    """
+    Return if the device is admin locked or not
+    """
+    supabase.postgrest.auth(token=session['supa_token'])
+    response = (
+        supabase.table("devices")
+        .select("admin_locked")
+        .eq("id", id)
+        .execute()
+    )
+    return(response.data[0]['admin_locked'])
+    
 def get_device_interfaces(id: int) -> dict:
     """
     Returns all rows from interfaces table
@@ -759,6 +772,9 @@ def add_to_pending_table(pending_change: dict) -> None:
     Adds given dict to pending_changes table. Action audited.
     """
     supabase.postgrest.auth(token=session['supa_token'])
+    resp = supabase.auth.get_user()
+    user = resp.user if resp is not None else None
+    pending_change['user_id'] = user.id
     response = (
         supabase.table("pending_changes")
         .insert(pending_change)
@@ -767,6 +783,26 @@ def add_to_pending_table(pending_change: dict) -> None:
     resp = response.data
     audit_action(resp)
     return(resp)
+
+def check_if_user_can_push(id: int) -> bool:
+    """
+    Takes a given change ID and checks if the user trying to push is the
+    same user who made the change
+    """
+    supabase.postgrest.auth(token=session['supa_token'])
+    resp = supabase.auth.get_user()
+    curruser = resp.user if resp is not None else None
+    change_user = (
+        supabase.table("pending_changes")
+        .select("user_id")
+        .match({"id": id})
+        .execute()
+    )
+    if curruser.id == change_user.data[0]['user_id']:
+        return 0
+    else:
+        return 1
+    
 
 def get_awx_template_id(id: int) -> int:
     """

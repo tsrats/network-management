@@ -413,15 +413,18 @@ def set_awx_id():
 @supa_auth_required
 def lock_device():
     """
-    Requests the AWX ID based on the device name from AWX API
-    and sets it into the DB for the device.
+    Checks if the current user is an admin, and if so swaps the lock status
+    of the given device
     """
     admin_groups = os.environ.get("ADMIN_GROUPS", "")
     allowed = validate_user(admin_groups)
     if allowed:
         device_id = request.args.get('device_id', default='')
-        lock_unlock_device(device_id)
-        return redirect(url_for('device.advanced', device_id=device_id))
+        if device_id:
+            lock_unlock_device(device_id)
+            return redirect(url_for('device.advanced', device_id=device_id))
+        else:
+            return render_template("404.html")
     else:
         return render_template("403.html")
 

@@ -46,7 +46,10 @@
       </tbody>
     </table>
   </form><br/>
-  {% if not change.discarded and not change.pushed %}
+  {% if locked %}
+  You cannot push your own change for a locked device<br/><br/>
+  <button class="btn-discard" style="vertical-align:middle; width:300px;" onclick="window.location.href = '{{ url_for('deploy.deploy_change', id=change['id'], discard=1)}}';"); "><span>Revert and Discard Change</span></button>
+  {% elif not change.discarded and not change.pushed %}
   <button class="btn-push" style="vertical-align:middle; width:300px;" onclick="window.open('{{ url_for('deploy.deploy_change', id=change['id'], push=1)}}','_blank') ; window.location.href = '{{ url_for('deploy.deploy_home') }}' ;"><span>Commit and Push Change</span></button><br/><br/>
   <button class="btn-discard" style="vertical-align:middle; width:300px;" onclick="window.location.href = '{{ url_for('deploy.deploy_change', id=change['id'], discard=1)}}';"); "><span>Revert and Discard Change</span></button>
   {% elif change.pushed and not change.discarded and not change.confirmed %}

@@ -1,6 +1,6 @@
 import os
 from flask import Blueprint, render_template, request, redirect, url_for#, session
-from app.supabase import get_pending_changes, set_change_status, get_template_by_awx_id, user_context_processor, load_templates_db, get_device_name, get_awx_template_id, get_functions_using_templates, link_template_to_function
+from app.supabase import get_pending_changes, set_change_status, get_template_by_awx_id, user_context_processor, load_templates_db, get_device_name, get_awx_template_id, get_functions_using_templates, link_template_to_function, get_device_lock_status, check_if_user_can_push
 from app.decorators import login_required, token_required, supa_auth_required
 from app.awx import awx_redirect, api_client, get_awx_templates, push_awx_template#, wait_for_result
 
@@ -49,6 +49,11 @@ def deploy_change():
     if push:
         if change['discarded']:
             return render_template("404.html")
+        locked = get_device_lock_status(change['device_id'])
+        if locked:
+            allowed = check_if_user_can_push(change['id'])
+            if not allowed:
+                return render_template("403.html") 
         hostname = get_device_name(change['device_id'])
         awx_template_id = get_awx_template_id(change['template_id'])
         change['change_body']['host'] = hostname
@@ -56,6 +61,14 @@ def deploy_change():
         job_id = push_awx_template(awx_api_client, awx_template_id, change['change_body'], change_id)
         # wait_for_result(change_id, result)
         return(redirect(awx_redirect() + "/ui_next/jobs/playbook/" + str(job_id) + "/details"))
+    # Default show change info
+    locked = get_device_lock_status(change['device_id'])
+    if locked:
+        allowed = check_if_user_can_push(change['id'])
+        if not allowed:
+            return render_template("deploy/change.html", change=change, locked=1)
+        else:
+            return render_template("deploy/change.html", change=change)
     return render_template("deploy/change.html", change=change)
 
 @deploy_page.route("/templates")
