@@ -33,7 +33,7 @@
     <table style="width: 100%">
       <thead>
         <tr>
-          <th>System</th>
+          <th>System/Status</th>
           <th>ID Number</th>
         </tr>
       </thead>
@@ -54,6 +54,9 @@
           <td><a href="{{ url_for('device.device_on_netbox', netbox_device_id=device['netbox_device_id']) }}" target="_blank">NetBox</a></td>
           <td onclick="openForm()">{{device.netbox_device_id}}</td>
         </tr>
+          <td><a href="{{ url_for('device.lock_device', device_id=device['id']) }}">Require second user to push</a></td>
+          <td>{{device.admin_locked}}</td>
+        <tr>
       </tbody>
     </table>
   </div>
@@ -72,7 +75,6 @@
   </div>
   <div id="showDebugging">
     Debugging:<br  />
-    <!-- <button class="btn-discard" style="vertical-align:middle" onclick="window.location.href = '"{{ url_for('device.advanced', device_id=device['id'], job_results=True) }}';"); "><span>Show recent jobs for this device</span></button> -->
     <form action="{{ url_for('device.advanced', device_id=device['id'], job_results=True) }}" method="post">
       <button type="submit" class="btn-device" style="vertical-align:middle"><span>Show recent jobs for this device</span></button>
     </form><br  />

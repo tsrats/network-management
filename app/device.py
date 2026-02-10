@@ -1,9 +1,10 @@
 import os
 from markupsafe import escape
 from flask import Blueprint, session, render_template, request, url_for, redirect#, jsonify
-from app.supabase import get_pending_changes, user_context_processor, get_device, get_device_interfaces, get_interface, get_interface_by_name, update_interface_db, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site, delete_device_db, set_device_awx_id, get_vlan, get_vlans_not_on_device, add_vlans_to_device, add_to_pending_table, get_template_id_by_func, search_by_device_and_port, search_by_device_and_port_libre
+from app.supabase import get_pending_changes, user_context_processor, get_device, get_device_interfaces, get_interface, get_interface_by_name, update_interface_db, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site, delete_device_db, set_device_awx_id, get_vlan, get_vlans_not_on_device, add_vlans_to_device, add_to_pending_table, get_template_id_by_func, search_by_device_and_port, search_by_device_and_port_libre, lock_unlock_device
 from app.decorators import login_required, token_required, supa_auth_required
 from app.awx import awx_redirect, api_client, get_awx_device, get_awx_device_id
+from app.auth import validate_user
 from app.netbox import netbox_redirect
 from app.librenms import update_device_interfaces, update_device_vlans, libre_redirect
 from app.radkit import exec
@@ -405,6 +406,24 @@ def set_awx_id():
     awx_id = get_awx_device_id(api_client_connection, device[0]['name'])
     set_device_awx_id(awx_id, device_id)
     return redirect(url_for('device.advanced', device_id=device_id))
+    
+@device_page.route("/lock_device")
+@login_required
+@token_required
+@supa_auth_required
+def lock_device():
+    """
+    Requests the AWX ID based on the device name from AWX API
+    and sets it into the DB for the device.
+    """
+    admin_groups = os.environ.get("ADMIN_GROUPS", "")
+    allowed = validate_user(admin_groups)
+    if allowed:
+        device_id = request.args.get('device_id', default='')
+        lock_unlock_device(device_id)
+        return redirect(url_for('device.advanced', device_id=device_id))
+    else:
+        return render_template("403.html")
 
 @device_page.route("/advanced", methods=["GET", "POST"])
 @login_required

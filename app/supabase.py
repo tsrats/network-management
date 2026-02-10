@@ -360,6 +360,27 @@ def set_device_external_ids(id: int, awx_device_id: int, libre_id: int, netbox_i
     audit_action(response.data)
     return(response)
     
+def lock_unlock_device(id: int) -> None:
+    """
+    Flip the boolean value for admin_locked on given device_id to
+    enable or disable 2 user deployment
+    """
+    supabase.postgrest.auth(token=session['supa_token'])
+    current = (
+        supabase.table("devices")
+        .select("admin_locked")
+        .eq("id", id)
+        .execute()
+    )
+    response = (
+        supabase.table("devices")
+        .update({"admin_locked": not current.data[0]["admin_locked"]})
+        .eq("id", id)
+        .execute()
+    )
+    audit_action(response.data)
+    return(response)
+    
 def get_device_interfaces(id: int) -> dict:
     """
     Returns all rows from interfaces table
