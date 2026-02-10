@@ -54,8 +54,8 @@
           <td><a href="{{ url_for('device.device_on_netbox', netbox_device_id=device['netbox_device_id']) }}" target="_blank">NetBox</a></td>
           <td onclick="openForm()">{{device.netbox_device_id}}</td>
         </tr>
-          <td><a href="{{ url_for('device.lock_device', device_id=device['id']) }}">Require second user to push</a></td>
-          <td>{{device.admin_locked}}</td>
+          <td>Require second user to push</td>
+          <td><a href="{{ url_for('device.lock_device', device_id=device['id']) }}">{{device.admin_locked}}</a></td>
         <tr>
       </tbody>
     </table>
