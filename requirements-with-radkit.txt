@@ -1,0 +1,14 @@
+supabase
+gotrue
+python-keycloak
+python-dotenv
+Flask
+awxkit
+cryptography
+requests-oauthlib
+simple-jwt-decode
+pynetbox
+cisco-radkit-client==1.9.0
+cisco-radkit-common==1.9.0
+cisco-radkit-genie
+gunicorn==23.0.0
