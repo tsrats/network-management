@@ -5,8 +5,10 @@ WORKDIR /python-docker
 RUN apt update && apt install -y curl wget
 
 COPY requirements.txt requirements.txt
+COPY ./radkit_source/cisco_radkit_client-1.9.4-cp313-none-manylinux1_x86_64.whl cisco_radkit_client-1.9.4-cp313-none-manylinux1_x86_64.whl
+COPY ./radkit_source/cisco_radkit_common-1.9.4-cp313-none-manylinux1_x86_64.whl cisco_radkit_common-1.9.4-cp313-none-manylinux1_x86_64.whl
+COPY ./radkit_source/cisco_radkit_genie-1.9.4-cp313-none-manylinux1_x86_64.whl cisco_radkit_genie-1.9.4-cp313-none-manylinux1_x86_64.whl
 RUN pip3 install -r requirements.txt
-RUN python3 -m pip download --no-deps --index-url https://radkit.cisco.com/pip cisco_radkit_client cisco_radkit_common cisco_radkit_genie
 
 COPY ./app ./app
 COPY ./static ./static
