@@ -49,8 +49,12 @@ def find_node_by_mac(mac: str, api_key: str = None) -> str:
 
     if 'sightings' in r.json():
         if 'ips' in r.json():
-            ip = r.json()['ips'][0]['ip']
-            router = r.json()['ips'][0]['router_name']
+            if len(r.json()['ips']) > 0:
+                ip = r.json()['ips'][0]['ip']
+                router = r.json()['ips'][0]['router_name']
+            else:
+                ip = "Unknown"
+                router = "Unknown"
         else:
             ip = "Unknown"
             router = "Unknown"
