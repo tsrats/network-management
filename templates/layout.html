@@ -2,7 +2,7 @@
 {% set active_page = active_page|default('index') -%}
 
 {% block header %}
-  <header class="header-bar sticky">
+  <header class="header-bar">
     <div class="header-left">
       {% if user %}
       <a href="{{ url_for('devices') }}">Devices</a>
@@ -34,6 +34,7 @@
 
 {% block body %}
   {% if device %}
+  <main>
     <ul class="navigation">
       <li><a href="{{ url_for('device.device', device_id=device['id']) }}">Current device: {{ device.name }} ({{ device.ip }})</a></li>
       <li><a href="{{ url_for('device.interfaces', device_id=device['id']) }}">Interfaces</a></li>
@@ -47,4 +48,18 @@
     </ul>
   {% endif %}
   {% block content %}{% endblock %}
+  </main>
+{% endblock %}
+
+{% block footer %}
+  <footer class="footer">
+    {% if user %}
+    <form action="{{ url_for('port_query') }}" class="form-container" method="POST">
+      <input name="pq" type="text" size="25" placeholder="Port Query">
+      <a href="{{ url_for('index') }}">&copy; {{ now.year }} Khoury IT</a> 
+    </form>
+    {% else %}
+    <a href="{{ url_for('index') }}">&copy; {{ now.year }} Khoury IT</a> 
+    {% endif %}
+  </footer>
 {% endblock %}

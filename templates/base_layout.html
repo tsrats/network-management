@@ -10,71 +10,16 @@
       <link rel="stylesheet" href="{{ url_for('static', filename='basic.css') }}">
       <link rel="icon" href="{{url_for('static', filename='icon.png')}}" type="image/png">
       <link rel="apple-touch-icon" href="{{url_for('static', filename='icon.png')}}" type="image/png">
-      <link rel="manifest" href="/manifest.json">
-      <script>
-        if ('serviceWorker' in navigator) {
-          window.addEventListener('load', function() {
-            navigator.serviceWorker.register("/worker.js").then(function(registration) {
-              console.log('ServiceWorker registration successful with scope: ', registration.scope);
-            }, function(err) {
-              console.log('ServiceWorker registration failed: ', err);
-            });
-          });
-        }
-      </script>
-      <script async>
-        var myVar;
-        
-        function pageSpinner() {
-          myVar = setTimeout(showPage, 3000);
-        }
-        
-        function showPage() {
-          document.getElementById("loader").style.display = "none";
-        }
-        
-        window.addEventListener("pageshow", (event) => {
-          if (event.persisted) {
-            document.getElementById('splash').style.display='none';
-        }});
-        
-        function tableSearch() {
-          // Declare variables
-          var input, filter, table, tr, td, i, txtValue;
-          input = document.getElementById("searchInput");
-          filter = input.value.toUpperCase();
-          table = document.getElementById("theTable");
-          tr = table.getElementsByTagName("tr");
-        
-          // Loop through all table rows, and hide those who don't match the search query
-          for (i = 0; i < tr.length; i++) {
-            td = tr[i].getElementsByTagName("td");
-            for (var j = 0; j < td.length; j++) {
-              txtValue = td[j].textContent || td[j].innerText;
-              if (txtValue.toUpperCase().indexOf(filter) > -1) {
-                tr[i].style.display = "";
-                break;
-              } else {
-                tr[i].style.display = "none";
-              }
-            }
-          }
-        }
-      </script>
+      <link rel="manifest" href="{{url_for('static', filename='manifest.json')}}">
+      <script src="{{ url_for('static', filename='sw.js') }}"></script>
+      <script src="{{ url_for('static', filename='functions.js') }}" async></script>
     {% endblock %}
   </head>
   <body>
-    {% block header %}{% endblock %}
-    {% block body %}{% endblock %}
-    <footer class="footer">
-      {% if user %}
-      <form action="{{ url_for('port_query') }}" class="form-container" method="POST">
-        <input name="pq" type="text" size="25" placeholder="Port Query">
-        <a href="{{ url_for('index') }}">&copy; {{ now.year }} Khoury IT</a> 
-      </form>
-      {% else %}
-      <a href="{{ url_for('index') }}">&copy; {{ now.year }} Khoury IT</a> 
-      {% endif %}
-    </footer>
+    <!-- <div class="container"> -->
+      {% block header %}{% endblock %}
+      {% block body %}{% endblock %}
+      {% block footer %}{% endblock %}
+    <!-- </div> -->
   </body>
 </html>
