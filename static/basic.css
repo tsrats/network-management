@@ -39,6 +39,9 @@
                  "Segoe UI Symbol", "Noto Color Emoji";
     --font-mono: "Fira Code", "Source Code Pro", Menlo,
                  Monaco, Consolas, "Courier New", monospace;
+    --header-height: 60px;
+    --footer-height: 60px;
+    --subnav-height: 50px;
 }
 /* ---------- 2. Dark theme via prefers‑color‑scheme ---------- */
 @media (prefers-color-scheme: dark) {
@@ -60,7 +63,7 @@
 /* ==============================
    3. Global Styles
    ============================== */
-html {
+/* html {
     font-family: var(--font-sans);
     line-height: 1.6;
     background: var(--bg);
@@ -72,19 +75,32 @@ body {
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
-}
+} */
 
-/* .container {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding-bottom: 3rem;
+/* Reset body / html to avoid unwanted scrollbars */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  min-height: 100dvh;
+  overflow: hidden;          /* body itself must not scroll */
+  background: var(--bg);
+  color: var(--text);
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
 }
 
 main {
-  flex: 1; 
-  overflow: auto; 
-} */
+  position: absolute;
+  top: var(--header-height);
+  bottom: var(--footer-height);
+  left: 0;
+  right: 0;
+  overflow-y: auto;          /* enable vertical scrolling */
+  padding: 1rem;
+  scroll-behavior: smooth;
+}
 
 a {
     color: var(--links);
@@ -108,22 +124,15 @@ a:hover, a:focus {
     flex: 1 0 auto;
 }
 
-.main {
-    flex: 1 0 auto;
-    /* overflow-y: auto;
-    padding: 10px; */
-}
-
 footer {
-    /* position: fixed;
+    position: fixed;
     bottom: 0;
     left: 0;
-    width: 100%; */
-    flex-shrink: 1;
-    flex-wrap: nowrap;
+    right: 0;
+    height: var(--footer-height);
+    z-index: 1000;
     background: var(--primary);
     color: var(--text-hd);
-    padding: 1rem 0;
     text-align: center;
     justify-content: center;
     align-items: center;
@@ -151,12 +160,14 @@ footer input {
 /* ────────────────────────────────────────────────────────────────────────────── */
 
 header {
-  /* position: fixed;
+  position: fixed;
   top: 0;
   left: 0;
-  width: 100%; */
-  flex-shrink: 0;
-  flex-wrap: nowrap;
+  right: 0;
+  height: var(--header-height);
+  z-index: 1000;
+  /* flex-shrink: 0;
+  flex-wrap: nowrap; */
   background: var(--primary);
   color: var(--text-hd);
   padding: 1rem 0;
@@ -210,14 +221,14 @@ header {
    z-index: 1000;                    /* above other content */
 }
 
-/*   Media query – stack on very narrow screens */
+/*   Media query – stack on very narrow screens and hide right menus */
 @media (max-width: 480px) {
    .header-bar {
-       flex-direction: column;        /* stack vertically */
+       flex-direction: column;        
        align-items: flex-start;
    }
    .header-right {
-       margin-top: 0.5rem;
+       display: none;
    }
 }
 /* header {
@@ -233,12 +244,16 @@ header .logo {
 
 /* Navigation BS */
 .navigation {
+  position: fixed;
+  top: calc(var(--header-height));   /* starts right under the header */
+  left: 0; right: 0;
+  height: var(--subnav-height);
   display: flex;
   flex-flow: row wrap;
   justify-content: flex-start;
-  
+  z-index: 999;
   list-style: none;
-  margin: 0; 
+  /* margin: 0;  */
   background: var(--primary-light);
 }
 
@@ -272,55 +287,37 @@ header .logo {
   margin-left: auto; /* Pushes the last item to the right */
 }
 
-@media all and (max-width: 800px) {
+/* @media all and (max-width: 800px) {
   .navigation {
     justify-content: space-around;
   }
-}
+} */
 
-@media all and (max-width: 600px) {
+@media (max-width: 600px) {
   .navigation {
-    flex-flow: column wrap;
-    padding: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; 
+    scroll-snap-type: x mandatory;
+    /* flex-flow: column wrap;
+    padding: 0; */
   }
   .navigation a { 
     text-align: center; 
-    padding: 10px;
+    /* padding: 10px;
     border-top: 1px solid rgba(255, 255, 255,0.3); 
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1); 
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);  */
+    scroll-snap-align: start;
   }
   .navigation li:last-of-type a {
     border-bottom: none;
   }
+  .navigation .device-status {
+    display: none;
+  }
 }
-
-/* nav {
-    display: flex;
-    flex-flow: row wrap;
-    justify-content: flex-start;
-    align-items: center;            
-    padding: 0.75rem 1rem; 
-    gap: 1rem;
-    margin-top: 0.5rem; 
-}
-
-nav button {
-    align-self: auto;
-    justify-self: center;
-    padding: 0.5rem 0.75rem;
-}
-
-nav a {
-    align-self: auto;
-    padding: 0.5rem 0.75rem;
-    border-radius: var(--border-radius);
-    transition: background var(--transition);
-    color: var(--nav-bg);
-}
-
-nav a:hover, nav a:focus {
-    background: var(--primary-light);
-} */
 
 /* ==============================
    6. Buttons

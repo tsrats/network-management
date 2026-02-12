@@ -3,7 +3,7 @@
 {% block title %}{{device.name}}{% endblock %}
 
 {% block content %}
-<h2><center>{{device.name}}</center></h2>
+<h2><center>{{device.name}} ({{device.ip}})</center></h2>
 <div class="container">
   <ul>
     <li><a href="{{ url_for('device.device_on_libre', libre_device_id=device['libre_device_id']) }}" target="_blank">LibreNMS device page</a></li>

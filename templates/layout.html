@@ -33,10 +33,15 @@
 {% endblock %}
 
 {% block body %}
-  {% if device %}
   <main>
+  {% if device %}
+    <!-- use JS to push main content down below the 2nd level nav bar -->
+    <script>
+      const main = document.querySelector("main");
+      main.style.top = "calc(var(--header-height) + var(--subnav-height))";
+    </script>
     <ul class="navigation">
-      <li><a href="{{ url_for('device.device', device_id=device['id']) }}">Current device: {{ device.name }} ({{ device.ip }})</a></li>
+      <li><a href="{{ url_for('device.device', device_id=device['id']) }}">{{ device.name }}</a></li>
       <li><a href="{{ url_for('device.interfaces', device_id=device['id']) }}">Interfaces</a></li>
       <li><a href="{{ url_for('device.device_vlans', device_id=device['id']) }}">Vlans</a></li>
       <li><a href="{{ url_for('device.advanced', device_id=device['id']) }}">Advanced</a></li>
@@ -47,7 +52,9 @@
       {% endif %}
     </ul>
   {% endif %}
+  <div id="content">
   {% block content %}{% endblock %}
+  </div>
   </main>
 {% endblock %}
 

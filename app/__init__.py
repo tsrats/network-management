@@ -2,7 +2,7 @@ import os
 import json
 from datetime import datetime
 from markupsafe import escape
-from flask import Flask, g, session, render_template, request, redirect, send_file, url_for#, jsonify
+from flask import Flask, g, session, render_template, request, redirect, send_file, url_for, send_from_directory#, jsonify
 from app.supabase import get_pretty_name, get_device, get_pending_status, get_template_by_id, user_context_processor, get_devices, get_vlans, load_vlans, get_audit_log, search_by_interface_description
 from app.decorators import login_required, token_required, supa_auth_required
 from app.librenms import libre_redirect, get_new_devices_by_group#, get_port_by_mac, get_port_by_ip
@@ -282,14 +282,6 @@ def admin():
 @app.errorhandler(404)
 def not_found(e):
     return render_template("404.html")
-
-@app.route('/manifest.json')
-def serve_manifest():
-    return send_file(url_for('static', filename='manifest.json'), mimetype='application/manifest+json')
-    
-@app.route('/sw.js')
-def serve_sw():
-    return send_file(url_for('static', filename='worker.js'), mimetype='application/javascript')
 
 # ---------------- Run ----------------
 if __name__ == "__main__":
