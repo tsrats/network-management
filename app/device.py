@@ -1,6 +1,6 @@
 import os
 from markupsafe import escape
-from flask import Blueprint, session, render_template, request, url_for, redirect#, jsonify
+from flask import Blueprint, session, render_template, request, url_for, redirect, jsonify, make_response
 from app.supabase import get_pending_changes, user_context_processor, get_device, get_device_interfaces, get_interface, get_interface_by_name, update_interface_db, get_vlans, set_device_external_ids, add_new_device, get_sites, get_device_site, set_device_site, delete_device_db, set_device_awx_id, get_vlan, get_vlans_not_on_device, add_vlans_to_device, add_to_pending_table, get_template_id_by_func, search_by_device_and_port, search_by_device_and_port_libre, lock_unlock_device
 from app.decorators import login_required, token_required, supa_auth_required
 from app.awx import awx_redirect, api_client, get_awx_device, get_awx_device_id
@@ -20,9 +20,16 @@ def device():
     """
     Root page for given device.
     """
+    api = request.args.get('api', default=0)
     device_id = request.args.get('device_id', default='')
     device = get_device(device_id)
-    return render_template("device/index.html", device=device[0])
+    if api:
+        response_data = {
+            "device": device[0]
+        }
+        return make_response(jsonify(response_data), 200)
+    else:
+        return render_template("device/index.html", device=device[0])
 
 @device_page.route("/interfaces")
 @login_required
@@ -32,10 +39,18 @@ def interfaces():
     """
     List all interfaces for this device from the DB.
     """
+    api = request.args.get('api', default=0)
     device_id = request.args.get('device_id', default='')
     device = get_device(device_id)
     interfaces = get_device_interfaces(device_id)
-    return render_template("device/interfaces.html", device=device[0], interfaces=interfaces)
+    if api:
+        response_data = {
+            "device": device[0],
+            "interfaces": interfaces
+        }
+        return make_response(jsonify(response_data), 200)
+    else:
+        return render_template("device/interfaces.html", device=device[0], interfaces=interfaces)
 
 @device_page.route("/load_interfaces", methods=["POST"])
 @login_required
@@ -73,6 +88,7 @@ def interface():
     """
     Return information for given interface on given device.
     """
+    api = request.args.get('api', default=0)
     interface_id = request.args.get('id', default='')
     interface = get_interface(interface_id)
     device_id = request.args.get('device_id', default='')
@@ -80,9 +96,26 @@ def interface():
     updated = request.args.get('updated', default=False)
     vlans = get_vlans(device_id)
     if interface[0]['ifTrunk']:
-        return render_template("device/interface.html", device=device[0], trunk=True,interface=interface[0], updated=updated)
+        if api:
+            response_data = {
+                "device": device[0],
+                "trunk": True,
+                "interface": interface[0], 
+                "updated": updated
+            }
+            return make_response(jsonify(response_data), 200)
+        else:
+            return render_template("device/interface.html", device=device[0], trunk=True,interface=interface[0], updated=updated)
     else:
-        return render_template("device/interface.html", device=device[0], vlans=vlans[0]['vlans'],interface=interface[0], updated=updated)
+        if api:
+            response_data = {
+                "device": device[0],
+                "interface": interface[0], 
+                "updated": updated
+            }
+            return make_response(jsonify(response_data), 200)
+        else:
+            return render_template("device/interface.html", device=device[0], vlans=vlans[0]['vlans'],interface=interface[0], updated=updated)
 
 @device_page.route("/interfaces-realtime")
 @login_required

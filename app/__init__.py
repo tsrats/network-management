@@ -2,7 +2,7 @@ import os
 import json
 from datetime import datetime
 from markupsafe import escape
-from flask import Flask, g, session, render_template, request, redirect
+from flask import Flask, g, session, render_template, request, redirect, jsonify, make_response
 from app.supabase import get_pretty_name, get_device, get_pending_status, get_template_by_id, user_context_processor, get_devices, get_vlans, load_vlans, get_audit_log, search_by_interface_description
 from app.decorators import login_required, token_required, supa_auth_required
 from app.librenms import libre_redirect, get_new_devices_by_group#, get_port_by_mac, get_port_by_ip
@@ -113,6 +113,18 @@ def docs():
     """
     url = os.environ.get("DOCS_URL", "")
     return redirect(url)
+    
+@app.route("/api/<path:subpath>")
+@login_required
+def api(subpath):
+    """
+    Call given path with the API flag set
+    """
+    if request.args:
+      for k,v in request.args.items():
+        args = k + "=" + v + "&"
+      return redirect(f"/{escape(subpath)}?api=1&{args}")
+    return redirect(f"/{escape(subpath)}?api=1")
 
 @app.route("/devices")
 @login_required
@@ -122,8 +134,15 @@ def devices():
     """
     Top level page to show all devices in database.
     """
+    api = request.args.get('api', default=0)
     devices = get_devices()
-    return render_template("devices.html", devices=devices)   
+    if api:
+      response_data = {
+          "devices": devices
+      }
+      return make_response(jsonify(response_data), 200)
+    else:
+      return render_template("devices.html", devices=devices)   
 
 @app.route("/vlans")
 @login_required
@@ -134,12 +153,19 @@ def vlans():
     Top level page to show all VLANs in database. Allows syncing
     VLANs with Netbox.
     """
+    api = request.args.get('api', default=0)
     site = request.args.get('site', default='')
     if site:
         vlans = get_vlans(site=site)
     else:
         vlans = get_vlans()
-    return render_template("vlans.html", vlans=vlans)
+    if api:
+        response_data = {
+            "vlans": vlans
+        }
+        return make_response(jsonify(response_data), 200)
+    else:
+      return render_template("vlans.html", vlans=vlans)
     
 @app.route("/load-vlans", methods=["GET", "POST"])
 @login_required
@@ -176,11 +202,19 @@ def port_query():
     and then configuring or showing the status of all 
     ports that match across all devices.
     """
+    api = request.args.get('api', default=0)
     try:
         if request.form.get('pq'):
             portQuery = request.form.get('pq')
             response = search_by_interface_description(portQuery)
-            return render_template("port-query.html", search=portQuery, results=response)
+            if api:
+                response_data = {
+                    "search": portQuery,
+                    "results": response
+                }
+                return make_response(jsonify(response_data), 200)
+            else:
+              return render_template("port-query.html", search=portQuery, results=response)
         else:
             return render_template("index.html")
     except NameError:
