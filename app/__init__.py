@@ -121,10 +121,12 @@ def api(subpath):
     Call given path with the API flag set
     """
     if request.args:
-      for k,v in request.args.items():
-        args = k + "=" + v + "&"
-      return redirect(f"/{escape(subpath)}?api=1&{args}")
-    return redirect(f"/{escape(subpath)}?api=1")
+        args = ""
+        for k,v in request.args.items():
+            args = args + k + "=" + v + "&"
+        return redirect(f"/{escape(subpath)}?api=1&{args}")
+    else:
+        return redirect(f"/{escape(subpath)}?api=1")
 
 @app.route("/devices")
 @login_required
